@@ -262,7 +262,7 @@ const HomeFeed = () => {
         <SectionHead
           id="home-builds"
           title="Selected builds"
-          count={`${builds.length} of 18`}
+          count={`${builds.length} of 14`}
           href={SITE.profiles.github}
           linkLabel="all on github →"
         />
@@ -300,22 +300,6 @@ const HomeFeed = () => {
             <BookCard key={book.title} book={book} starColor={starColor} />
           ))}
         </div>
-      </section>
-
-      <section
-        className={`home-feed__email-nudge${theme.isDarkMode ? " home-feed__email-nudge--dark" : ""}`}
-        aria-label="Get in touch"
-      >
-        <p className="home-feed__email-nudge-quote">
-          &ldquo;I pride myself on replying to <em>exciting emails</em> rather
-          quickly.&rdquo;
-        </p>
-        <a
-          className="home-feed__email-nudge-link"
-          href="mailto:ramya1@alumni.stanford.edu"
-        >
-          ramya1@alumni.stanford.edu &rarr;
-        </a>
       </section>
     </div>
   );

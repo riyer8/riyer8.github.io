@@ -10,7 +10,6 @@ import {
 } from "../../seo/pageMetadata";
 import BackHomeLink from "../../components/Navigation/BackHomeLink";
 import NotesSection from "./principles/NotesSection";
-import LifeGoalsSection from "./life-goals/LifeGoalsSection";
 import AboutCarousel from "./carousel/AboutCarousel";
 import "./AboutPage.css";
 
@@ -81,22 +80,29 @@ const AboutPage = () => {
               </p>
 
               <p>
-                I&apos;m a recent Stanford graduate in my twenties, currently living in
-                San Francisco and living this thing called life! A lot of my days revolve
-                around AI and mathematics, but those are only part of the story. I love
-                strava-ing my hikes, discovering new restaurants, wandering through cities,
-                and indulging in new books. I&apos;m also fascinated by human connection and
-                people.
+                I&apos;m a recent Stanford graduate in my early twenties, now living in San Francisco.
+                A lot of my days revolve around building AI safety evals, and on the side I'm usually
+                pondering research questions about how people and AI influence each other.
+                That's the analytical side of me.
               </p>
 
               <p>
-                I&apos;ve recently started writing as well on my Substack, which I hope
-                you&apos;ll check out! If any of that resonates with you, I can&apos;t wait
-                to hear from you. You can email me at{" "}
+                I also spend a lot of time returning to old interests and trying new ones.
+                Right now, I'm learning piano from scratch, something I've been incredibly excited about since taking a music theory class in college.
+                I love strava-ing my hikes, discovering new restaurants, and reading new books.
+              </p>
+
+              <p>
+                I&apos;m fascinated by people, so I love thinking and talking about psychology, philosophy, history, daydreaming, and how society works.
+                I sometimes write about it on my Substack too.
+              </p>
+
+              <p>
+                If any of this resonates with you, I'd love to chat!
+                You can email me at{" "}
                 <a href="mailto:ramya1@alumni.stanford.edu" className="about-page__email">
                   ramya1@alumni.stanford.edu
-                </a>
-                ; I pride myself on replying to <em>exciting</em> emails rather quickly.
+                </a>.
               </p>
 
               <p className="about-page__note about-page__note--footer">
@@ -107,8 +113,7 @@ const AboutPage = () => {
         </section>
       </main>
 
-      <section className="about-page__principles" aria-label="Life goals and life advice notes">
-        <LifeGoalsSection />
+      <section className="about-page__principles" aria-label="Life advice notes">
         <NotesSection />
       </section>
     </div>

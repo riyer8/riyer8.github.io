@@ -90,7 +90,7 @@ const SiteFooter = () => {
         aria-label="Toggle seasonal animation"
         aria-pressed={seasonalAnimationEnabled}
       >
-        © 2026 Ramya Iyer
+        © {new Date().getFullYear()} Ramya Iyer
       </button>
       <span className="site-footer__psst-wrap" ref={wrapRef}>
         <button

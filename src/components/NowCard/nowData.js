@@ -1,40 +1,83 @@
 // ─── Homepage ticker ("I'm currently..." typewriter) ───
 export const NOW_TICKER = [
+  "building safety evals 🧪",
   "reading at a cafe ☕️",
-  "writing about something new ✍️",
-  "gyming 🥊",
-  "biking around San Francisco 🌉",
-  "hiking in the Californian mountains 🥾",
-  "eating at new restaurants 🍽️",
+  "writing something new ✍️",
+  "hiking around California 🥾",
+  "rating new restaurants 🍽️",
   "learning to play the piano 🎶"
 ];
 
 // ─── Now card: "now" tab ───
-export const NOW_UPDATED = "last updated: november 2026 · san francisco, ca";
+export const NOW_UPDATED = "last updated: dec 2026 · san francisco, ca";
 
-export const NOW_SECTIONS = [
+// Grouped tiny-emoji fragments with margin labels. Clicking a
+// fragment opens its note underneath its group. Notes are
+// placeholders — Ramya to type her own.
+export const NOW_GROUPS = [
   {
-    label: "Thinking about...",
-    text: "safety evals, daydreaming, & the history of South Africa",
-    side: ["on the internet (online courses + articles)"],
-    stamp: "/stamps/thinking.webp"
+    label: "thinking",
+    fragments: [
+      {
+        text: "safety evals",
+        emoji: "🧪",
+        note: "thinking of new ways to safeguard frontier models & how people and AI influence each other."
+      },
+      {
+        text: "music theory",
+        emoji: "🎶",
+        note: "learned the basics when i was really young, forgot a lot of it, then took an intro to music theory class in college. now i'm picking it back up alongside piano."
+      },
+      {
+        text: "south african history",
+        emoji: "📚",
+        note: "this interest sparked after taking history 47 (history of south africa) in college and i think the place is fascinating."
+      }
+    ]
   },
   {
-    label: "Listening to...",
-    text: "Gracie Abrams & Ariana Grande!",
-    side: ["on my Beats Powerbeats Pro 2"],
-    stamp: "/stamps/listening.webp"
+    label: "reading",
+    fragments: [
+      {
+        text: "the nightingale",
+        emoji: "🕊️",
+        note: "new!"
+      },
+      {
+        text: "the almanack of naval ravikant",
+        emoji: "⚓",
+        note: "new!"
+      }
+    ]
   },
   {
-    label: "Shopping for...",
-    text: "a hybrid bike & a piano",
-    side: ["on my wishlist"],
-    stamp: "/stamps/shopping.webp"
-  },
-  {
-    label: "Reading...",
-    text: "The Nightingale & The Almanack of Naval Ravikant",
-    side: ["on my nightstand"],
-    stamp: "/stamps/reading.webp"
+    label: "doing",
+    fragments: [
+      {
+        text: "piano",
+        emoji: "🎹",
+        note: "just bought a new keyboard + learning from scratch, so this one is fairly recent!"
+      },
+      {
+        text: "hiking",
+        emoji: "🥾",
+        note: "trying more ambitious hikes i haven't done before, preferably with good elevation."
+      },
+      {
+        text: "rating restaurants",
+        emoji: "🥄",
+        note: "trying new restaurants and rating them on Beli!"
+      },
+      {
+        text: "hybrid bike hunt",
+        emoji: "🚲",
+        note: "still looking for the right one."
+      },
+      {
+        text: "writing",
+        emoji: "✏️",
+        note: "sometimes on my Substack, mostly just fragments jotted down."
+      },
+    ]
   }
 ];

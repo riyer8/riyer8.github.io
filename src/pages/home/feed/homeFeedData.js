@@ -146,7 +146,7 @@ export const FALLBACK_SUBSTACK_POSTS = [
     description: "I always have myself to return to.",
     dateLabel: "Jul 2026",
     image:
-      "https://substackcdn.com/image/fetch/$s_!XsbR!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F5878dc8a-6db2-4a0e-a009-24d19d74114e_1280x720.jpeg",
+      "https://substackcdn.com/image/fetch/$s_!npKP!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa60ce37d-ea13-4622-986c-10c1dfcb1742_5712x4284.heic",
   },
   {
     title: "swept by the icelandic glaciers.",

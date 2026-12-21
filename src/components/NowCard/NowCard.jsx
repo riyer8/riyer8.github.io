@@ -1,5 +1,6 @@
 import {
   createContext,
+  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -8,9 +9,8 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
-import { Link } from "react-router";
 import { useTheme } from "../ThemeContext/ThemeContext";
-import { NOW_SECTIONS, NOW_UPDATED } from "./nowData";
+import { NOW_GROUPS, NOW_UPDATED } from "./nowData";
 import PLACES_DATA from "./favoritePlaces.js";
 import "./NowCard.css";
 
@@ -33,103 +33,122 @@ const TABS = [
   { id: "uses", label: "favorite places" },
 ];
 
-const isInternalHref = (href) =>
-  typeof href === "string" && href.startsWith("/") && !href.startsWith("//");
-
-// Text stays plain; the link lives in a small ↗ icon at the end of the text.
-const TextLink = ({ href, children, onNavigate }) => {
-  if (!href) return children;
-  const label =
-    typeof children === "string" ? `Open link: ${children}` : "Open link";
-  const icon = (
-    <span className="now-card__link-icon" aria-hidden="true">
-      ↗
-    </span>
-  );
-  const link = isInternalHref(href) ? (
-    <Link
-      to={href}
-      className="now-card__icon-link"
-      aria-label={label}
-      onClick={onNavigate}
-    >
-      {icon}
-    </Link>
-  ) : (
-    <a
-      href={href}
-      className="now-card__icon-link"
-      aria-label={label}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {icon}
-    </a>
-  );
-  return (
-    <>
-      {children}
-      {link}
-    </>
-  );
-};
-
 const LiveDot = () => <span className="now-card__dot" aria-hidden="true" />;
 
-// Postcard stamp: a custom emoji image (section.stamp, from nowData.js)
-// in the slanted double-ring circle; falls back to the "NOW" text if
-// the image is missing.
-const PostcardStamp = ({ stamp }) => {
-  const [imgOk, setImgOk] = useState(true);
-  if (stamp && imgOk) {
-    return (
-      <img
-        className="now-card__postcard-stamp"
-        src={stamp}
-        alt=""
-        aria-hidden="true"
-        onError={() => setImgOk(false)}
-      />
-    );
-  }
+// Now tab — "Shorter Dialog" prototype (№06 in
+// now-tab-margin-labels-normal-sizes; Ramya called it the 5th
+// option), implemented Dec 10, 2026 in the site theme. Grouped
+// tiny-emoji fragments with Inter margin labels; the dialog gets
+// a shorter min-height floor
+// (55% of the Favorite Places height — see NowCard.css) and grows
+// past it when a note opens. Type matches the homepage Inter
+// scale; opened notes match the site's note dialogs. One note
+// box per group sits under that group's stream; at most one note
+// is open in the whole dialog, clicking the open fragment closes
+// it, and the updated line follows the last group, unpinned.
+// Data in nowData.js (NOW_GROUPS); the notes are Ramya's to type
+// — placeholders until she does (the artifact's "example" tags
+// are not shipped).
+const NowPane = () => {
+  const [openText, setOpenText] = useState(null);
+  // Last fragment shown in each group's note box, kept after close
+  // so the collapse animation still has content to shrink.
+  const [shown, setShown] = useState({});
+  const noteIdBase = useId();
+  const toggle = (group, fragment) => {
+    if (openText === fragment.text) {
+      setOpenText(null);
+    } else {
+      setShown((prev) => ({ ...prev, [group.label]: fragment }));
+      setOpenText(fragment.text);
+    }
+  };
   return (
-    <span className="now-card__postcard-stamp" aria-hidden="true">NOW</span>
+    <div className="now-card__now-pane">
+      {NOW_GROUPS.map((group, groupIndex) => {
+        const shownFragment = shown[group.label];
+        const noteOpen =
+          Boolean(shownFragment) && openText === shownFragment.text;
+        const noteId = `${noteIdBase}-note-${groupIndex}`;
+        return (
+          <section
+            className="now-card__group-row"
+            key={group.label}
+            aria-label={group.label}
+          >
+            <div className="now-card__group-label">{group.label}</div>
+            <div className="now-card__fragments">
+              {group.fragments.map((fragment, index) => {
+                const isOpen = openText === fragment.text;
+                const hasNote = Boolean(fragment.note);
+                const label = (
+                  <>
+                    {fragment.text}
+                    {fragment.emoji ? (
+                      <>
+                        {" "}
+                        <span
+                          className="now-card__fragment-emoji"
+                          aria-hidden="true"
+                        >
+                          {fragment.emoji}
+                        </span>
+                      </>
+                    ) : null}
+                  </>
+                );
+                return (
+                  <Fragment key={fragment.text}>
+                    {index > 0 ? (
+                      <span
+                        className="now-card__fragment-sep"
+                        aria-hidden="true"
+                      >
+                        ✳
+                      </span>
+                    ) : null}
+                    {hasNote ? (
+                      <button
+                        type="button"
+                        className="now-card__fragment"
+                        aria-expanded={isOpen}
+                        aria-controls={noteId}
+                        onClick={() => toggle(group, fragment)}
+                      >
+                        {label}
+                      </button>
+                    ) : (
+                      <span className="now-card__fragment-plain">
+                        {label}
+                      </span>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </div>
+            <div
+              className={`now-card__note-wrap${noteOpen ? " is-open" : ""}`}
+              id={noteId}
+              aria-hidden={!noteOpen}
+            >
+              {shownFragment ? (
+                <div className="now-card__fragment-note">
+                  <span className="now-card__note-for">
+                    {shownFragment.text}
+                  </span>
+                  <p className="now-card__note-text">
+                    {shownFragment.note}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          </section>
+        );
+      })}
+      <p className="now-card__updated">{NOW_UPDATED}</p>
+    </div>
   );
 };
-
-// Now tab — postcards, ported from matching prototype №06
-// ("Postcards from now"). Each section is a postcard: the message
-// (mono label, italic value, teal ✳) on the left, and the address
-// side (dashed divider, NOW stamp, san francisco / november 2026
-// address lines) on the right. The "last updated" line sits above
-// the grid in italics, right under the tabs; the per-card address
-// lines stay, as Ramya chose.
-const NowPane = ({ onNavigate }) => (
-  <div className="now-card__postcards-wrap">
-    <p className="now-card__updated">{NOW_UPDATED}</p>
-    <div className="now-card__postcards">
-      {NOW_SECTIONS.map((section) => (
-        <div key={section.label} className="now-card__postcard">
-          <div className="now-card__postcard-msg">
-            <div className="now-card__postcard-label">{section.label}</div>
-            <div className="now-card__postcard-text">
-              <TextLink href={section.href} onNavigate={onNavigate}>
-                {section.text}
-              </TextLink>
-            </div>
-            <span className="now-card__postcard-divider" aria-hidden="true">✳</span>
-          </div>
-          <div className="now-card__postcard-side">
-            <PostcardStamp stamp={section.stamp} />
-            {(section.side || []).map((line, index) => (
-              <span key={index} className="now-card__postcard-addr">{line}</span>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  </div>
-);
 
 // Favorite places — prototype №10 combo: mood-tagged trading cards.
 // Data lives in favoritePlaces.js (photos in public/places/): the
@@ -391,7 +410,9 @@ const NowCard = () => {
               onClick={close}
             />
             <div
-              className="now-card__dialog"
+              className={`now-card__dialog${
+                tab === "now" ? " now-card__dialog--short" : ""
+              }`}
               role="dialog"
               aria-modal="true"
               aria-label="About Ramya"
@@ -440,13 +461,15 @@ const NowCard = () => {
                 key={tab}
               >
                 {tab === "now" ? (
-                  <NowPane onNavigate={close} />
+                  <NowPane />
                 ) : null}
                 {tab === "uses" ? (
                   <UsesPane onNavigate={close} />
                 ) : null}
               </div>
-              <div className="now-card__footer" />
+              {/* The shorter-dialog Now tab has no footer block;
+                  the spacer stays for Favorite Places only. */}
+              {tab === "uses" ? <div className="now-card__footer" /> : null}
             </div>
           </div>,
           document.body

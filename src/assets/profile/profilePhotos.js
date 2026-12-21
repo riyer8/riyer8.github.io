@@ -1,13 +1,15 @@
 import stanford from "./stanford.png";
 import katla from "./katla.png";
 import palace_dark from "./palace_dark.jpg";
+import twinPeaks from "./twin_peaks.jpg";
 import carouselPhotos from "./aboutCarouselPhotos.json";
 
 /** Map filenames from aboutCarouselPhotos.json to bundled URLs. */
 export const SRC_BY_FILENAME = {
   "stanford.png": stanford,
   "katla.png": katla,
-  "palace_dark.jpg": palace_dark
+  "palace_dark.jpg": palace_dark,
+  "twin_peaks.jpg": twinPeaks,
 };
 
 /** Single source of truth: the photo list, alt text and captions all

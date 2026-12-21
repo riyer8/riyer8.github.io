@@ -8,14 +8,11 @@ import PrincipleModal from "./PrincipleModal";
 import personal from "./personal.json";
 import ariana from "./ariana.json";
 import products from "./products.json";
-import quotes from "./quotes.json";
 import { slugifyPrinciple } from "./noteIds";
 import { useCarouselModal } from "../../../components/NoteModal/useCarouselModal";
 import "./NotesSection.css";
 
-/** Add or remove category files here — same pattern as the old .txt setup. */
 const NOTES_CONFIG = [personal, ariana, products];
-const QUOTES_CONFIG = [quotes];
 
 const NotesSection = () => {
   const { theme } = useTheme();
@@ -95,7 +92,7 @@ const NotesSection = () => {
       }}
     >
       <h2 className="notes-section__title" style={{ color: theme.colors.text }}>
-        A Messy Collection of Life Advice
+        Things I keep coming back to
       </h2>
 
       <div className="notes-section__grid">
