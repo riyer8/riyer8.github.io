@@ -1,7 +1,7 @@
 {
   "files": {
-    "main.css": "/static/css/main.e9ea3db4.css",
-    "main.js": "/static/js/main.ee05fa81.js",
+    "main.css": "/static/css/main.96bd5f21.css",
+    "main.js": "/static/js/main.b09d1d7d.js",
     "static/media/bookshelf.png": "/static/media/bookshelf.c98aa6c7b52893b21e82.png",
     "static/media/photo7.png": "/static/media/photo7.584c6a5bfc527f75e0ff.png",
     "static/media/palace_dark.jpg": "/static/media/palace_dark.dea1578d33e597ce3db6.jpg",
@@ -157,11 +157,11 @@
     "static/media/KaTeX_Size3-Regular.woff": "/static/media/KaTeX_Size3-Regular.7947224e8a9914fa332b.woff",
     "index.html": "/index.html",
     "static/media/KaTeX_Size3-Regular.woff2": "/static/media/KaTeX_Size3-Regular.e1951519f6f0596f7356.woff2",
-    "main.e9ea3db4.css.map": "/static/css/main.e9ea3db4.css.map",
-    "main.ee05fa81.js.map": "/static/js/main.ee05fa81.js.map"
+    "main.96bd5f21.css.map": "/static/css/main.96bd5f21.css.map",
+    "main.b09d1d7d.js.map": "/static/js/main.b09d1d7d.js.map"
   },
   "entrypoints": [
-    "static/css/main.e9ea3db4.css",
-    "static/js/main.ee05fa81.js"
+    "static/css/main.96bd5f21.css",
+    "static/js/main.b09d1d7d.js"
   ]
 }
