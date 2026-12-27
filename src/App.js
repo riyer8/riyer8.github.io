@@ -23,8 +23,8 @@ import { ChangelogProvider } from "./components/Changelog/ChangelogModal";
 import { SeasonalAnimationProvider } from "./components/SeasonalAnimation/SeasonalAnimationContext";
 import { SiteToastProvider } from "./components/SiteToast/SiteToast";
 import SiteFooter from "./components/SiteFooter/SiteFooter";
-import DaydreamMode from "./components/Daydream/DaydreamMode";
 import { logConsoleEgg } from "./components/consoleEgg";
+import "./App.css";
 
 const HomeIntroWall = ({ blocksInteraction, children }) => {
   return createPortal(
@@ -89,7 +89,6 @@ const App = () => {
       style={{
         position: "relative",
         width: "100%",
-        minHeight: "100vh",
       }}
     >
       <HomeDocumentTitle />
@@ -107,7 +106,6 @@ const App = () => {
                 <PixelatedBackground />
                 <ThemeToggle />
                 <SeasonalToggleManager />
-                <DaydreamMode />
                 {showLandingScreen ? (
                   <HomeIntroWall blocksInteraction={landingBlocksInteraction}>
                     <HomeLandingScreen
@@ -116,16 +114,18 @@ const App = () => {
                     />
                   </HomeIntroWall>
                 ) : null}
-                <Routes>
-                  <Route element={<AnimatedLayout />}>
-                    <Route path="/" element={homeRoute} />
-                    <Route path="/recent-reads" element={<BookshelfRoute />} />
-                    <Route path="/recent-reads/:slug" element={<BookshelfRoute />} />
-                    <Route path="/ramya" element={<AboutPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                  </Route>
-                </Routes>
-                <SiteFooter />
+                <div className="app-shell">
+                  <Routes>
+                    <Route element={<AnimatedLayout />}>
+                      <Route path="/" element={homeRoute} />
+                      <Route path="/recent-reads" element={<BookshelfRoute />} />
+                      <Route path="/recent-reads/:slug" element={<BookshelfRoute />} />
+                      <Route path="/ramya" element={<AboutPage />} />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </Route>
+                  </Routes>
+                  <SiteFooter />
+                </div>
               </CommandPaletteProvider>
             </SeasonalAnimationProvider>
           </ChangelogProvider>

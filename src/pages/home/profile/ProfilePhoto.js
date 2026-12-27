@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   PROFILE_PHOTOS,
+  PROFILE_PHOTO_ALTS,
   PROFILE_PHOTO_CAPTIONS,
 } from "../../../assets/profile/profilePhotos";
 import "./ProfilePhoto.css";
@@ -62,7 +63,7 @@ const ProfilePhoto = () => {
         <img
           className="profile-photo__img profile-photo__img--current"
           src={PROFILE_PHOTOS[currentIndex]}
-          alt="Ramya Iyer"
+          alt={PROFILE_PHOTO_ALTS[currentIndex] || "Ramya Iyer"}
           draggable={false}
         />
         {outgoingIndex != null && (

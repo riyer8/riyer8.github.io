@@ -74,7 +74,7 @@ const StatusWidget = () => {
     >
       <div className="status-item centered-text">
         <span className="status-label" style={{ color: theme.colors.text }}>
-          I&apos;m currently...
+          I&apos;m currently…
         </span>
         <button
           type="button"
@@ -102,7 +102,7 @@ const StatusWidget = () => {
         </button>
       </div>
       <span className="status-pause-hint" aria-hidden="true">
-        paused... take your time :)
+        paused… take your time :)
       </span>
     </div>
   );

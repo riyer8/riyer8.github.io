@@ -6,7 +6,7 @@ import "./SiteFooter.css";
 
 const FORTUNES = [
   "i've never really understood why we have footers.",
-  "i'm just doing silly projects after my 9-5.",
+  "i'm just doing silly projects after my 9–5.",
 ];
 
 // Must match the .is-leaving animation duration in SiteFooter.css.

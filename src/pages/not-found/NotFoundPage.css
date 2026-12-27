@@ -1,5 +1,7 @@
 .not-found-page {
-  min-height: 100vh;
+  /* Center in the space above the footer, not a forced full viewport
+     that pushes the footer below the fold. */
+  flex: 1 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;

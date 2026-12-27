@@ -1,6 +1,11 @@
 .site-footer {
   position: relative;
   z-index: 2;
+  /* Sticky-footer placement inside the app shell: pushed to the
+     viewport bottom when content is short, follows content when tall. */
+  margin-top: auto;
+  flex-shrink: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,4 +152,12 @@
 
 .site-footer__kbd:hover {
   color: var(--sf-accent);
+}
+
+@media (max-width: 640px) {
+  /* Clear the fixed Now pill (bottom-right) so the centered footer
+     never slides underneath it on narrow screens. */
+  .site-footer {
+    padding-right: 5.75rem;
+  }
 }

@@ -31,12 +31,12 @@ const PALETTE_ITEMS = [
   { id: "reads", label: "recent reads", to: "/recent-reads", icon: "reads", keywords: ["books", "research", "essays", "reads"], },
   { id: "home", label: "home", to: "/", icon: "home", keywords: ["home", "overview"], },
   { id: "now", label: "now: what i'm up to", action: "now", icon: "now" },
-  { id: "changelog", label: "the change log", action: "changelog", icon: "changelog", keywords: ["what's new", "updates", "history"], },
-  { id: "github", label: "github", href: SITE.profiles.github, icon: "github", keywords: ["what's new", "projects", "update"], },
-  { id: "scholar", label: "scholar", href: SITE.profiles.scholar, icon: "scholar", keywords: ["research", "projects", "quantum", "publications"] },
+  { id: "changelog", label: "changelog", action: "changelog", icon: "changelog", keywords: ["what's new", "updates", "history"], },
+  { id: "github", label: "github", href: SITE.profiles.github, icon: "github", keywords: ["projects", "update"], },
+  { id: "scholar", label: "google scholar", href: SITE.profiles.scholar, icon: "scholar", keywords: ["scholar", "research", "projects", "quantum", "publications"] },
   { id: "substack", label: "substack", href: SITE.profiles.substack, icon: "substack", keywords: ["essays", "writing", "updates"], },
   { id: "linkedin", label: "linkedin", href: SITE.profiles.linkedin, icon: "linkedin" },
-  { id: "twitter", label: "twitter", href: SITE.profiles.x, icon: "twitter" },
+  { id: "twitter", label: "x", href: SITE.profiles.x, icon: "twitter", keywords: ["twitter", "Ramya_iyer1"] },
   { id: "email", label: "email", href: "mailto:ramya1@alumni.stanford.edu", icon: "email", keywords: ["contacts"], },
 ];
 
@@ -296,13 +296,30 @@ const CommandPalette = () => {
     }
     previouslyFocusedRef.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    // Locking scroll removes the scrollbar, which widens the layout and
+    // makes the page behind the palette jump/rearrange. Reserve exactly
+    // the scrollbar's width as body padding so nothing behind moves.
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      const currentPaddingRight =
+        parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+    }
     document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 0);
+    const focusTimer = window.setTimeout(
+      () => inputRef.current?.focus({ preventScroll: true }),
+      0
+    );
     return () => {
       window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
       const previous = previouslyFocusedRef.current;
-      if (previous instanceof HTMLElement) previous.focus();
+      if (previous instanceof HTMLElement) {
+        previous.focus({ preventScroll: true });
+      }
     };
   }, [isOpen]);
 

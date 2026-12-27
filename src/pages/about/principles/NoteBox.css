@@ -29,6 +29,17 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Title-only note (no body or source): not expandable. */
+.note-box--static {
+  cursor: default;
+}
+
+.note-box.note-box--static:hover,
+.note-box.note-box--static:active {
+  transform: none;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
 /* Rainbow border pseudo-element */
 .note-box::after {
   content: '';

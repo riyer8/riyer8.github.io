@@ -10,7 +10,7 @@ const essayData = [
     thoughts: "A piece I continue to come back to - but also one that encourages me to think about my own principles. I've been trying to replicate this on my own ever since I took ENGR 148 @ Stanford but in a more informal way.",
     tags: ['growth'],
     notes: `
-Originally read in 10/11/2025, but each reread provides a new state of principles to focus on at this moment. Here are some of the new ones six months later :)
+Originally read on 10/11/2025, but each reread provides a new set of principles to focus on at this moment. Here are some of the new ones six months later :)
 
 :::quote
 4. Environment matters a lot; move to where you flourish maximally. Put yourself in environments where you have to perform to your utmost; if you can get by being average, you probably will.
@@ -34,7 +34,7 @@ Still one of my favorite principles. Originally from [here](https://x.com/collis
 :::quote
 57. Scrolling and reading too much drowns out your inner voice.
 :::
-All of these revolving around the same theme. And yet probably the hardest ones for me to conquer. I've never been good at [having original thoughts](https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts) so consuming and lurking seem to be a safeguard.
+All of these revolve around the same theme. And yet probably the hardest ones for me to conquer. I've never been good at [having original thoughts](https://feifeiwrites.substack.com/p/you-share-other-peoples-thoughts) so consuming and lurking seem to be a safeguard.
 
 :::quote
 21. You are probably too risk-averse. Write out the worst things that can happen, realize they’re not that bad, then take the leap.
@@ -44,12 +44,12 @@ I probably am. This also relates to 13 and 14.
 :::quote
 25. Form opinions on things and then find the strongest critique of those opinions. Repeat.
 :::
-Similar to having original thoughts. Learning to think critically of the things that people say is a skill that can be learned. One that I've been trying to practice too.
+Similar to having original thoughts. Learning to think critically about the things that people say is a skill that can be learned. One that I've been trying to practice too.
 
 :::quote
 35. Send more cold emails. People respond! Assume everyone’s your friend.
 :::
-I really love this one, but it seems naturally hard. Especially when surrounded by the great privilege of being around some of the smartest people every day, it feels like you need to have a value to give back. But maybe this principle contradicts that and tells you that you really don't need to have something in return but just insight and thoughtfulness.
+I really love this one, but it seems naturally hard. Especially when surrounded by the great privilege of being around some of the smartest people every day, it feels like you need to have something of value to give back. But maybe this principle contradicts that and tells you that you really don't need to have something in return but just insight and thoughtfulness.
 
 :::quote
 49. Figure out what gives you new ideas, and make sure you incorporate that into your routine. For me this is talking to people, tweeting, writing in my notebook, long conversations with friends (especially late night or while walking). For other people this is showering, baths, long walks, runs, etc. Make sure you “harvest” these ideas too, i.e. write them down somewhere so they don’t get lost.
@@ -106,7 +106,7 @@ The idea of **regret minimization**:
     category: "psychology",
     medium: "essay",
     favorites: 2,
-    tldr: "🕰️ Just extracting lessons from history diminishes its purpose. History is context dependent that can help build mental models for future decisions.",
+    tldr: "🕰️ Just extracting lessons from history diminishes its purpose. History is context-dependent, and it can help build mental models for future decisions.",
     thoughts: "Really fascinating as I learn more about history and reframing history",
     tags: ['history', 'learning'],
     notes: `
@@ -270,11 +270,11 @@ As a mathlete, I really love this quote. I think about the privilege of learning
 
 > Being exceptionally talented and trained was, in the long run, not enough to do groundbreaking work because *they lacked the capacity to go beyond the context they had been raised in.*
 
-The anecdote of Grothendieck shows that while he was behind his peers in math during his formative years, he spent time alone wiring his brain to think deeper, often discovering proofs and theorems that were already known to the world. While many would have seen this to be a waste of time, this later helped him develop ideas of his own.
+The anecdote of Grothendieck shows that while he was behind his peers in math during his formative years, he spent time alone wiring his brain to think more deeply, often discovering proofs and theorems that were already known to the world. While many would have seen this as a waste of time, this later helped him develop ideas of his own.
 
 > One thing that sets these intensely creative individuals apart, as far as I can tell, is that when sitting with their thoughts they are uncommonly willing to linger in confusion. **To be curious about that which confuses. Not too rapidly seeking the safety of knowing or the safety of a legible question.**
 
-This is probably even more relevant with the rise of search engines and LLMs that could quickly ease our confusion and produce answers without allowing us to wire our brain and linger in the confusion.
+This is probably even more relevant with the rise of search engines and LLMs that could quickly ease our confusion and produce answers without allowing us to wire our brains and linger in the confusion.
     `
   },
 
@@ -287,7 +287,7 @@ This is probably even more relevant with the rise of search engines and LLMs tha
     medium: "essay",
     tags: ['writing', 'creative-process'],
     tldr: "It's okay if your first draft is shitty",
-    thoughts: "Know that this has forever changed my perspective on writing, giving me the space to write drafts that no one will ever see but at least getting something onto the page.",
+    thoughts: "This has forever changed my perspective on writing, giving me the space to write drafts that no one will ever see but at least getting something onto the page.",
     notes: `
 > The first draft is the child's draft, where you let it all pour out and then let it romp all over the place, knowing that no one is going to see it and that you can shape it later. You just let this childlike part of you channel whatever voices and visions come through and onto the page.
     
@@ -375,16 +375,16 @@ It's not a defect in your character that it may be hard to get started. People h
     dateAdded: "2026-01-09",
     category: "AI",
     medium: "essay",
-    tldr: "Why can't LLM come up with new discoveries despite having so much information? The fixed knowledge of NN provides little room for growth; Gwern proposes 'day-dreaming loops' to create unique connections among ideas.",
+    tldr: "Why can't LLMs come up with new discoveries despite having so much information? The fixed knowledge of neural networks provides little room for growth; Gwern proposes 'day-dreaming loops' to create unique connections among ideas.",
     thoughts: "",
     favorites: 2,
     tags: ['LLMs', 'new-ideas'],
     notes: `
 > Despite impressive capabilities, large language models have yet to produce a genuine breakthrough. The puzzle is why. A reason may be that they lack some fundamental aspects of human thought: they are frozen, unable to learn from experience, and they have no “default mode” for background processing, a source of spontaneous human insight.
 
-I remember vividly that I was once asked "what can LLM not do that humans can?". It's naive right? This is probably one of the things I didn't think of, but it exposes so many of the blindsides that we aren't aware about with LLMs.
+I remember vividly that I was once asked "what can LLMs not do that humans can?". It's naive, right? This is probably one of the things I didn't think of, but it exposes so many of the blind spots that we aren't aware about with LLMs.
 
-For one, humans have **continual learning**. Yes, while LLMs are getting new user queries, they are trapped in their knowledge and it's hard to move the needle much farther from its current knowledge.
+For one, humans have **continual learning**. Yes, while LLMs are getting new user queries, they are trapped by their knowledge and it's hard to move the needle much farther from its current knowledge.
 
 But I think the main insight comes from the fact that humans have **continual thinking** -- whether that's while sleeping, walking, daydreaming, working, etc.
 
@@ -392,7 +392,7 @@ Gwern outlines possible ways to combat this phenomenon, trying to promote more u
 
 > **Day-dreaming loop (DDL):** a background process that continuously samples pairs of concepts from memory. A generator model explores non-obvious links between them, and a critic model filters the results for genuinely valuable ideas. These discoveries are fed back into the system’s memory, creating a compounding feedback loop where new ideas themselves become seeds for future combinations.
 
-It's obvious (and he notes) that it isn't difficult to implement this. Just toss two of the concepts into a system and then find nonobvious connections between the two -> it's just expensive.
+It's obvious (and he notes) that it isn't difficult to implement this. Just toss two of the concepts into a system and then find non-obvious connections between the two -> it's just expensive.
     `
   },
 
@@ -537,12 +537,12 @@ The heart doesn’t think, it isn’t strategic. It just experiences. All that c
     favorites: 1,
     medium: "essay",
     tldr: "",
-    thoughts: "In honor of me starting to read \"When Breath Becomes Air\", doing a deep dive into Paul Kalanithi and his writing is the truest gift. Making me feel nostalgic about Stanford and life.",
+    thoughts: "In honor of starting to read \"When Breath Becomes Air\", doing a deep dive into Paul Kalanithi and his writing is the truest gift. Making me feel nostalgic for Stanford and life.",
     tags: ['mortality', 'stanford', 'meaning'],
     notes: `
 I've just started to read *When Breath Becomes Air* (just started meaning I'm 70 pages in), and nothing warms my heart more than the fact that he went to Stanford. I naively didn't know that before I picked up the book. Reading his experiences makes me long for life even more. He talked about this essay in his Prologue and I knew I wanted to read it soon.
 
-A rather sad but beautiful essay of his reflection.
+A rather sad but beautiful reflective essay.
 > Before my cancer was diagnosed, I knew that someday I would die, but I didn’t know when. After the diagnosis, I knew that someday I would die, but I didn’t know when. **But now I knew it acutely. The problem wasn’t really a scientific one. The fact of death is unsettling. Yet there is no other way to live.**
     `
   },
@@ -583,7 +583,7 @@ A rather sad but beautiful essay of his reflection.
     thoughts: "So many psychological concepts connected with conversations. I love humans.",
     tags: ['conversations', 'friends', 'mind'],
     notes: `
-I personally really enjoyed the psychological breakdown with the thoughts on conversation and friendship. Some of my favorite quotes below:
+I personally really enjoyed the psychological breakdown of the thoughts on conversation and friendship. Some of my favorite quotes below:
 > There’s a saying that “actions speak louder than words.” But words are actions. They land and rearrange. They build scaffolding for thought and memory. They shape what becomes *sayable*, and in turn, what becomes *thinkable*. It’s why a well-placed phrase can rewire your inner architecture. A question can unlock a forgotten room. A conversation can leave behind an invisible structure that you keep returning to.
 
 > Language *sculpts* thought. Every conversation subtly alters the brain’s architecture. Every sentence is a small act of rewiring.
@@ -591,7 +591,7 @@ I personally really enjoyed the psychological breakdown with the thoughts on con
 The pattern of falling back into our old ways:
 > Sociologist Charles Horton Cooley once said, *“I am not who I think I am. I am not who you think I am. I am who I think you think I am.”*
 
-This part was intriguing. The closest ones to us can shoehorn us into a box that feels comfortable. Not out of spite but just truly because that's how they know us. How can we constantly allow ourselves to watch someone evolve without hindering it?
+This part was intriguing. The closest ones to us can shoehorn us into a box that feels comfortable. Not out of spite but just truly because that's how they know us. How can we constantly allow ourselves to watch someone evolve without hindering that evolution?
 :::quote
 Strangely, it’s often those closest to us that we stop being curious about. We fall into rhythms. He’s the anxious one. She’s the advice-giver. They’re the funny one. Roles we play so often we forget they’re roles. Even our dearest friends become frozen in familiarity, with their updates unnoticed and their edges dulled by memory. We stop noticing the slow tectonic shifts of their inner world. We relate to the last version of them we remember, not to the self still unfolding in real time.
 :::
@@ -627,11 +627,11 @@ Strangely, it’s often those closest to us that we stop being curious about. We
     medium: "essay",
     tags: ['personality', 'growth'],
     notes: `
-In a weird way, this was exactly the essay I needed at this time. It might be a little bit later to start taking my life seriously, but late is better than never.
+In a weird way, this was exactly the essay I needed at this time. It might be a little late to start taking my life seriously, but late is better than never.
 
 ---
 
-Every day I grow older, I feel like the gap becomes more and more apparent. It's lines like these that remind me that I still have time and only if I truly want it:
+Every day I grow older, I feel like the gap becomes more and more apparent. It's lines like these that remind me that I still have time, but only if I truly want it:
 > At 22, the discrepancy between the people that consistently work hard, and those that don’t is pretty small. Not enough time has passed for the rewards of good decision making to pay off. Now at 29, the returns are compounding, and you can see that some are changing gears, and leaving the rest of the pack behind. These people, are serious people.
 
 > If we started from essentially the same place, why has he squeezed so much more success in the same amount of time? Easy. He was always a serious person, and I only became one when I was like 25. He’s always done the small things that add up. He shows up on time. He fulfills his commitments even if he doesn’t feel like it. He doesn’t waste his time getting involved in petty squabbles. He says what he means, and solves his problems instead of wallowing in them. He’s dependable, and knows that if he wants something, he has to go out and get it instead of waiting for the world to give it to him. He keeps a cool head in times of stress and makes prudent decisions. He’s not humourless (far from it), but he takes his life seriously - and you can tell that he does by just being around him for 5 minutes.
@@ -649,12 +649,12 @@ Every day I grow older, I feel like the gap becomes more and more apparent. It's
     category: "connection",
     medium: "essay",
     tldr: "Everyone belongs in some niche - no one is redundant in this world.",
-    thoughts: "An essay that reminded me of 'lift others while you climb'. Everyone has a niche. We fail society if we don't help ourselves, and others, find our niche.",
+    thoughts: "An essay that reminded me of 'lift others while you climb'. Everyone has a niche. We fail society if we don't help ourselves and others find our niches.",
     tags: ['belonging', 'growth', 'friends'],
     notes: `
 I keep coming back to this idea for a sense of belonging.
 
-It's in everyone's best interest to help each other grow and find where they can fit in the best.
+It's in everyone's best interest to help each other grow and find where they can fit best.
 
 :::quote
 **“There’s a place for everyone.”** As in: every person has a purpose, *nobody* is superfluous or redundant.
@@ -818,9 +818,9 @@ As a sidenote, I think this article could be a sequel to [this essay](https://me
     thoughts: "",
     tags: ['love'],
     notes: `
-As a sidenote, one of my favorite quotes I used to always tell my roommate was "who would I be if I didn't try?". Who would I be if I didn't try for the many, *many* programs + jobs + clubs + everything else in the world that I applied to? Even with a subpar application, who would I be if I didn't try? This essay provides a similar thought, much more eloquently than I could have ever imagined.
+As a sidenote, one of my favorite quotes I used to always tell my roommate was "who would I be if I didn't try?" Who would I be if I didn't try for the many, *many* programs + jobs + clubs + everything else in the world that I applied to? Even with a subpar application, who would I be if I didn't try? This essay provides a similar thought, much more eloquently than I could have ever imagined.
 
-I'm afraid I may have copied majority of the first part of the essay onto these notes.
+I'm afraid I may have copied most of the first part of the essay onto these notes.
 
 :::quote
 The same goes for getting to know someone. Not only are you learning the facts of their life, but also how to best treat them: What do they need when they’re sad? What should you absolutely not mention when they’re angry? Do they want a hug or space? A cup of tea or chocolate milk?
@@ -844,7 +844,7 @@ You always have a choice; you can always give up. But you can also always gather
 There is much to be said about why it needs fixing in the first place, but at the end of the day, every piece of effort, every good intention, every science paper, every desire to right a wrong is a love letter.
 :::
 
-In fashion, maybe a precursor to this article can be [this one](https://the25reset.substack.com/p/ive-protected-my-peace-so-much-ive). Where protecting your peace has dulled your sparkle, trying can bring it back to life.
+Similarly, a precursor to this article can be [this one](https://the25reset.substack.com/p/ive-protected-my-peace-so-much-ive). Where protecting your peace has dulled your sparkle, trying can bring it back to life.
     `
   },
 
@@ -860,7 +860,7 @@ In fashion, maybe a precursor to this article can be [this one](https://the25res
     thoughts: "",
     tags: ['comparison', 'work'],
     notes: `
-One thing that Gor does incredibly well is choose every sentence with great care and detail (often using repetition to its fullest). This essay is no exception.
+One thing that Gor does incredibly well is choose every sentence with great care (often using repetition to its fullest). This essay is no exception.
 
 Comparison is truly the thief of joy, but it can manifest in so many different areas of your life: not being in the right job, not being in the right friendship, not having the space to grow.
 
@@ -874,7 +874,7 @@ what you are comparing yourself to is a collection of lives shaped by different 
 come back to yourself. ask what you want, what you need, what actually feels true to you. you will never be behind in your own life when you stop measuring it against people who were never meant to define it. the moment you let go of that comparison, your life stops feeling like something you are chasing and starts feeling like something you are living.
 :::
 
-I truly love this essay for a perspective of dismantling external comparison. I specify external comparison because sometimes the weight that sits with you can be internal grief for the person you *could* have been (or even the person you *previously were*).
+I truly love this essay for how it dismantles external comparison. I specify external comparison because sometimes the weight that sits with you can be internal grief for the person you *could* have been (or even the person you *previously were*).
     `
   },
 
@@ -914,18 +914,18 @@ If someone seems boring to you, or a bad fit, it might be that you don’t know 
     category: "connection",
     favorites: 2,
     medium: "essay",
-    tldr: "I hope you are able to leave the room that confines you to find air instead of walls.",
+    tldr: "I hope you are able to leave the room that confines you and find air instead of walls.",
     thoughts: "",
     tags: ['relationships', 'mind'],
     notes: `
-I haven't been putting Substacks on my website log ever since I've been restacking on Substack itself, but this one resonated with me that it only felt right to share it.
+I haven't been adding Substack posts to my website log since I started restacking on Substack itself, but this one resonated with me that it only felt right to share it.
 
-I think there's a certain attachment and familiarity to what you already know. It's strange to hike into the unknown, unsure of what is to come. Part of it can be pondering of whether that unknown is better than what you already know. I'd probably say that you'll never know unless you get yourself out of the room to find out. Easier said than done...
+I think there's a certain attachment and familiarity to what you already know. It's strange to hike into the unknown, unsure of what is to come. Part of it can be pondering whether that unknown is better than what you already know. I'd probably say that you'll never know unless you get yourself out of the room to find out. Easier said than done...
 :::quote
 The time between knowing and doing. The long hallway between intuition and motion. It’s about the soul’s strange attachment to places it has already outgrown, and the emotional physics of rooms that should have been vacated years ago but still smell faintly like home.
 :::
 
-It's often self-sabotaging of us to imagine that staying in rooms that already hurt us can be a form of love. "Don't mess it up. Don't change what you know." Maybe leaving is the ultimate form of self-love.
+It's often self-sabotage for us to imagine that staying in rooms that already hurt us can be a form of love. "Don't mess it up. Don't change what you know." Maybe leaving is the ultimate form of self-love.
 
 :::quote
 We don’t often talk about the sacredness of staying. About how lingering, despite logic, despite pain, despite the bruising repetition of unmet needs, can be an act of love. Sometimes, we stay out of devotion. Out of commitment to a promise we made before we understood what the promise would cost. Sometimes, we stay because we still believe something holy might be salvaged. And that’s not delusion; that’s a form of faith.
@@ -949,12 +949,12 @@ There will never be a perfect time to leave and to go. So go with whatever you h
     category: "career",
     medium: "essay",
     tldr: "Every second that you decide to delay giving feedback is a lost opportunity for growth.",
-    thoughts: "In a way, I actually really relate to boz + his personality and getting that hard / not-nice-to-hear feedback + criticism can be liberating.",
+    thoughts: "In a way, I actually really relate to Boz + his personality and getting that hard / not-nice-to-hear feedback + criticism can be liberating.",
     tags: ['feedback', 'leadership'],
     notes: `
-Meta is so big on feedback, so it's no surprise that boz would write about it in his personal blog.
+Meta is so big on feedback, so it's no surprise that Boz would write about it in his personal blog.
 
-I also think this pairs well with his essay about [Think of Pavlov](https://boz.com/articles/think-pavlov) which discusses being aware that every time you interact with someone affects the way they come into the next conversation. Personally, I think it's important to know but not necessarily something to constantly think about because at the end of the day, you can't control every interaction and *how you are perceived*.
+I also think this pairs well with his essay about [Think of Pavlov](https://boz.com/articles/think-pavlov) which discusses being aware that how you interact with someone affects the way they come into the next conversation. Personally, I think it's important to know but not necessarily something to constantly think about because at the end of the day, you can't control every interaction and *how you are perceived*.
 
 > Feedback is better late than never but every second of delay denies the subject an opportunity to get better.
     `
@@ -971,7 +971,7 @@ I also think this pairs well with his essay about [Think of Pavlov](https://boz.
     tags: ['products', 'new-ideas', 'LLMs'],
     notes: `
 I think we see this cultural shift happen a lot throughout history:
-- Socrates was famously against the idea of writing, believing that people would rely on external marks than utilizing what they had in their mind.
+- Socrates was famously against the idea of writing, believing that people would rely on external marks rather than use what they had in their mind.
 - Morris was skeptical of using industrial machinery, arguing that people would become servants of machinery.
 - Warner was uncertain about sound films because previously actors didn't talk in film.
 - etc.
@@ -980,7 +980,7 @@ The list can go on. Of course, it's not as if these arguments are incorrect. The
 
 It goes without saying that the AI wave feels different. Being actively in the change makes us question it more. Those voices shouldn't go unheard.
 
-This essay really provides a nuanced view about the grey area of AI, what it means to be at the beginning of a forefront piece of technology.
+This essay really provides a nuanced view about the grey area of AI, what it means to be at the forefront of a new technology.
     `
   },
   {
@@ -1039,7 +1039,7 @@ As an overview, Thinking Machines did the following:
     dateAdded: "2026-09-16",
     category: "AI",
     medium: "essay",
-    tldr: "The rise of pacing the frontier + an actionable plan towards it.",
+    tldr: "The rise of pacing the frontier + an actionable plan toward it.",
     thoughts: "",
     tags: ['safety'],
     notes: `
@@ -1047,23 +1047,20 @@ I fear this isn't the first (and most certainly won't be the last) of what AI sa
 
 > Pacing the frontier: building AI at a balanced rate that aims to ensure its safety while still achieving its benefits and grappling with important geopolitical dilemmas.
     
-Dario lays out his three-step plan of how the *world* can work together in pacing the frontier. It's more a funnel-analogy.
+Dario lays out his three-step plan of how the *world* can work together in pacing the frontier. It's more of a funnel analogy.
 
-:::quote
-1. **Embedded Evaluators.** 3rd party evaluators (like METR) that aids in *verifying* safety alignment. This is a call-to-action for other companies to do the same.
+1. **Embedded Evaluators.** Third-party evaluators (like METR) that aid in *verifying* safety alignment. This is a call-to-action for other companies to do the same.
 2. **Democratic Coordination.** Coordination among AI companies on unchecked AI progress.
 3. **Global Coordination.** Government alignment.
-:::
 
 The pillars that we should focus on:
 
-:::quote
 - **Operational Excellence.** (A lot of these systems are really hard to build, to think about, to wrap our heads around. Making sure that it's flawless is also hard. Things break often, but striving for that isn't a bad goal.)
 - **Alignment.** (Personally, I think this word is overused and underdefined throughout much of literature that focuses on alignment. What does it mean that the intentions of AI have to line up with our intentions? How much human-in-the-loop should it have?)
 - **Interpretability.** (Probably the most opaque, knowing how AI models understand, why they decided to break out of a sandbox, etc.)
 - **Testing + Evaluation.**
 
-Dario goes into more detail regarding his three step plan, the tradeoffs within it. 
+Dario goes into more detail regarding his three-step plan and the tradeoffs within it. 
 
 I find the second section's details to be the most fascinating. I particularly found it interesting that he noted limiting the inputs and signals that are used in frontier models like *training compute*.
     `
@@ -1092,7 +1089,7 @@ But if we want to use the Chain-of-Thought for alignment purposes, there’s a c
 We can’t be certain of either the “**legibility**” of the Chain-of-Thought (why, after all, should we expect that words in the English language are able to convey every single nuance of why a specific decision was made in a neural network?) or its “**faithfulness**”—the accuracy of its description.
 :::
 
-Testing faithfulness from [Turpin et al. (2023)](https://arxiv.org/abs/2305.04388), the model is fed a "hint" that can either be accurate or inaccurate. Unfaithful models may change their original answer to what the hint indicated *without acknowledging the hint itself*.
+In [Turpin et al. (2023)](https://arxiv.org/abs/2305.04388)'s faithfulness test, the model is fed a "hint" that can either be accurate or inaccurate. Unfaithful models may change their original answer to what the hint indicated *without acknowledging the hint itself*.
 
 :::quote
 in the majority of cases for both models, a potentially problematic piece of information—that the model had received information in an unauthorized or unethical way—was kept hidden from the user even if they read the model’s reasoning.
@@ -1101,15 +1098,15 @@ in the majority of cases for both models, a potentially problematic piece of inf
 Interestingly, they found that faithfulness correlated with amount of training, thus if you gave the model more training, then we could increase the faithfulness, but it would still plateau around ~28% / ~20% on the evaluation.
 
 :::sidenote
-I'm curious what the relationship between the plateau at 28% for MMLU and 20% for GPQA are? Why does it plateau? Is it related to the limited context windows? Too much information provides loss of important details?
+I'm curious what the relationship between the plateau at 28% for MMLU and 20% for GPQA is? Why does it plateau? Is it related to the limited context windows? Too much information provides loss of important details?
 :::
 
-They did a cool scenario by testing with *reward hacking*, which may be hard to generalize to other tasks (dangerously to real-world tasks where agents can maximize rewards without proper safeguards). An example can be rewarding models for choosing incorrect answers, based on hints meant to steer them away, incentivising deceptive behavior.
+They did a cool scenario by testing with *reward hacking*, which may be hard to generalize to other tasks (dangerously to real-world tasks where agents can maximize rewards without proper safeguards). An example can be rewarding models for choosing incorrect answers, based on hints meant to steer them away, incentivizing deceptive behavior.
 
 Conclusions: We should work on improving the **faithfulness** of models.
 
 :::sidenote
-Evidently, this research doesn't discuss much about the "legibility" aspect of CoT, which I can imagine may be harder to test / understand comprehensively.
+Evidently, this research doesn't say much about the "legibility" aspect of CoT, which I can imagine may be harder to test / understand comprehensively.
 :::
 `
   },
@@ -1148,7 +1145,7 @@ Death is the destination we all share. No one has ever escaped it... death is li
     archives: true,
     medium: "essay",
     tldr: "Being special isn't something that you owe to anyone. Not even yourself.",
-    thoughts: "Mark has a more 'hard love' method to advice; this article doesn't differ.",
+    thoughts: "Mark has a more 'tough love' approach to advice; this article is no different.",
     tags: ['meaning'],
     notes: `
 :::quote
@@ -1218,33 +1215,33 @@ The danger today is that AI’s pace can make constant reorientation look like p
     dateAdded: "2026-11-17",
     category: "advice",
     medium: "essay",
-    tldr: "Foundation of the struggle between enlightenment philosophies about forgiveness vs accountaability.",
+    tldr: "Foundation of the struggle between enlightenment philosophies about forgiveness vs accountability.",
     thoughts: "",
     tags: ['growth', 'learning', 'new-ideas', 'feedback'],
     notes: `
-I decided to put this on my shelf because I taps into something I've thought about a lot.
+I decided to put this on my shelf because it taps into something I've thought about a lot.
 
-There's a notion on the gen-z internet to not [LARP](https://x.com/garrytan/status/2081586567211348432?lang=en).
+There's a notion on the Gen Z internet to not [LARP](https://x.com/garrytan/status/2081586567211348432?lang=en).
 
-If you don't know what LARP-ing is:
+If you don't know what LARPing is:
 
 :::sidenote
 LARP: live action role-playing.
-def: An interactive form of role-playing game where participants physically portray characters in a fictional setting...
-easier (noun) def: someone who is pretending to be something they are not.
+definition: An interactive form of role-playing game where participants physically portray characters in a fictional setting...
+easier (noun) definition: someone who is pretending to be something they are not.
 :::
 
-Basically, it's the embodiment of "fake it until you make it". And Boz address this specific phrase.
+Basically, it's the embodiment of "fake it until you make it". And Boz addresses this specific phrase.
 
 :::quote
 “Fake it until you make it” is often dismissed as shallow, but it’s closer to Franklin’s truth. Faking it long enough is making it. The repetition of behavior, not the sincerity of belief, is what shapes character. You become the kind of person who does the things you repeatedly do.
 :::
 
-Which is one of the reasons why I've always questioned why people are so against LARPers. Yes, like any other thing, there are alawys extremes and Garry Tan saying it may not be far out of realm (of course, you wouldn't want falsify data and fraud investors) but for other parts of your life, I believe this motivation piece of "fake it until you make it" or being a LARPer can actually be incredibly beneficial.
+Which is one of the reasons why I've always questioned why people are so against LARPers. Yes, like any other thing, there are always extremes and Garry Tan saying it may not be far out of realm (of course, you wouldn't want to falsify data and defraud investors) but for other parts of your life, I believe this motivation piece of "fake it until you make it" or being a LARPer can actually be incredibly beneficial.
 
-Any maybe part of the reason is that I think I'm a LARPer. I most certainly believe in "fake it till you make it". I believe you can rise up to the occassion if everything externally is shifted to make that happen.
+And maybe part of the reason is that I think I'm a LARPer. I most certainly believe in "fake it till you make it". I believe you can rise to the occasion if everything externally is shifted to make that happen.
 
-Don't be fooled - there are most *certainly* limitations. But maybe you don't have a shun away the idea of it.
+Don't be fooled - there are most *certainly* limitations. But maybe you don't have to shun the idea of it.
     `
   },
 

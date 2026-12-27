@@ -9,23 +9,18 @@ import "./SidebarContent.css";
 
 const EMAIL_ADDRESS = "ramya1@alumni.stanford.edu";
 const COPY_TOAST_MS = 2000;
-const FADE_MS = 200;
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const ON_HERE = [
   { label: "about", to: "/ramya", handle: "/ramya" },
   { label: "recent reads", to: "/recent-reads", handle: "/recent-reads" },
-  { label: "favorite places", handle: "places", nowTab: "uses" },
+  { label: "favorite places", handle: "/ now ↗", nowTab: "uses" },
 ];
 
 const OTHER_PLACES = [
   { label: "github", href: SITE.profiles.github, handle: "riyer8 ↗" },
   { label: "twitter", href: SITE.profiles.x, handle: "ramya_iyer1 ↗" },
   { label: "substack", href: SITE.profiles.substack, handle: "ramyai ↗" },
-  { label: "scholar", href: SITE.profiles.scholar, handle: "↗" },
+  { label: "google scholar", href: SITE.profiles.scholar, handle: "profile ↗" },
   { label: "linkedin", href: SITE.profiles.linkedin, handle: "ramya-i ↗" },
 ];
 
@@ -122,15 +117,11 @@ const LinkGroup = ({ title, items }) => (
 
 const SidebarContent = () => {
   const { theme } = useTheme();
-  const [isFading, setIsFading] = useState(false);
   const [copyToast, setCopyToast] = useState("hidden");
-  const hoverIndexRef = useRef(0);
-  const fadeTimerRef = useRef(null);
   const copyToastTimerRef = useRef(null);
 
   useEffect(
     () => () => {
-      if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
       if (copyToastTimerRef.current) {
         window.clearTimeout(copyToastTimerRef.current);
       }
@@ -159,21 +150,6 @@ const SidebarContent = () => {
     } catch {
       window.location.href = `mailto:${EMAIL_ADDRESS}`;
     }
-  };
-
-  const swapOneliner = (next) => {
-    if (fadeTimerRef.current) window.clearTimeout(fadeTimerRef.current);
-    if (prefersReducedMotion()) {
-      setIsFading(false);
-      setOneliner(next);
-      return;
-    }
-    setIsFading(true);
-    fadeTimerRef.current = window.setTimeout(() => {
-      setOneliner(next);
-      setIsFading(false);
-      fadeTimerRef.current = null;
-    }, FADE_MS);
   };
 
   return (

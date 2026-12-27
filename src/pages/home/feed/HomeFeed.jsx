@@ -15,6 +15,12 @@ const ExternalArrow = () => (
   </span>
 );
 
+const InternalArrow = () => (
+  <span className="home-feed-card__arrow" aria-hidden="true">
+    →
+  </span>
+);
+
 const SectionHead = ({ id, title, count, href, to, linkLabel }) => (
   <div className="home-feed__section-head">
     <h2 id={id} className="home-feed__section-title">
@@ -40,100 +46,69 @@ const SectionHead = ({ id, title, count, href, to, linkLabel }) => (
   </div>
 );
 
-// GitHub language colors for the repo meta row; anything unlisted falls
-// back to the site accent.
-const LANGUAGE_COLORS = {
-  Python: "#3572A5",
-  JavaScript: "#f1e05a",
-  TypeScript: "#3178c6",
-  CSS: "#663399",
-  HTML: "#e34c26",
-  Java: "#b07219",
-  "Jupyter Notebook": "#DA5B0B",
-  Ruby: "#701516",
-  Go: "#00ADD8",
-  Rust: "#dea584",
-  Shell: "#89e051",
-  "C++": "#f34b7d",
-  C: "#555555",
-};
-
-// Short display labels for long language names, so the language and the
-// updated date stay on one line in the meta row. The color lookup above
-// still uses the full language name.
-const LANGUAGE_LABELS = {
-  "Jupyter Notebook": "Jupyter",
-};
-
 const BuildCard = ({ build }) => (
   <a
-    className="home-feed-card"
+    className="home-feed-card home-feed-card--build"
     href={build.url || build.href}
     target="_blank"
     rel="noopener noreferrer"
   >
-    <h3 className="home-feed-card__title">
-      {build.name}
-      <ExternalArrow />
-    </h3>
-    <p className="home-feed-card__body">{build.description}</p>
+    <h3 className="home-feed-card__title">{build.name}</h3>
     {build.why ? (
       <p className="home-feed-card__why">{build.why}</p>
     ) : null}
-    {build.language || build.updatedLabel ? (
-      <p className="home-feed-card__meta-row">
-        {build.language ? (
-          <span className="home-feed-card__meta-item">
-            <span
-              className="home-feed-card__lang-dot"
-              style={{
-                backgroundColor:
-                  LANGUAGE_COLORS[build.language] || "var(--home-accent)",
-              }}
-            />
-            {LANGUAGE_LABELS[build.language] || build.language}
-          </span>
-        ) : null}
-        {build.updatedLabel ? (
-          <span className="home-feed-card__meta-item home-feed-card__meta-item--updated">
-            updated {build.updatedLabel}
-          </span>
-        ) : null}
-      </p>
-    ) : null}
+    <small className="home-feed-card__github">github ↗</small>
   </a>
 );
 
-// Selected builds as a horizontal shelf rail (prototype №03): a scroll-snap
-// flex row. Scrollability is signalled by a fade at the edge plus a
-// partially visible next card (the peek) — no arrow buttons. The fade is
-// scroll-aware: the right edge fades only while there is more to the
-// right, and the left edge fades only once scrolled right of the start.
-// The rail itself is keyboard-focusable so it can be scrolled with
-// arrow keys.
+// Selected builds as a horizontal shelf rail: a scroll-snap flex row.
+// Scrollability is signalled by edge arrows, a fade at the edge, and a
+// partially visible next card (the peek). The fade is scroll-aware: the
+// right edge fades only while there is more to the right, and the left
+// edge fades only once scrolled right of the start. The rail itself is
+// keyboard-focusable so it can be scrolled with arrow keys.
 const BuildsRail = ({ builds }) => {
   const railRef = useRef(null);
   const [scrollable, setScrollable] = useState(false);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
 
-  const updateFades = useCallback(() => {
+  const updateRailState = useCallback(() => {
     const rail = railRef.current;
     if (!rail) return;
-    const maxScroll = rail.scrollWidth - rail.clientWidth;
-    setScrollable(maxScroll > 1);
-    setAtStart(rail.scrollLeft <= 1);
-    setAtEnd(rail.scrollLeft >= maxScroll - 1);
+    // Snap settling and fractional scroll positions can leave the rail a
+    // few pixels shy of the mathematical edge. Treat that as the edge so
+    // the fade and arrow on that side both switch off together.
+    const EDGE_TOLERANCE_PX = 8;
+    const maxScroll = Math.max(0, rail.scrollWidth - rail.clientWidth);
+    setScrollable(maxScroll > EDGE_TOLERANCE_PX);
+    setAtStart(rail.scrollLeft <= EDGE_TOLERANCE_PX);
+    setAtEnd(
+      maxScroll <= EDGE_TOLERANCE_PX ||
+        rail.scrollLeft >= maxScroll - EDGE_TOLERANCE_PX
+    );
   }, []);
 
   useEffect(() => {
-    updateFades();
-  }, [builds, updateFades]);
+    updateRailState();
+  }, [builds, updateRailState]);
 
   useEffect(() => {
-    window.addEventListener("resize", updateFades);
-    return () => window.removeEventListener("resize", updateFades);
-  }, [updateFades]);
+    window.addEventListener("resize", updateRailState);
+    return () => window.removeEventListener("resize", updateRailState);
+  }, [updateRailState]);
+
+  const scrollRail = (direction) => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    rail.scrollBy({
+      left: direction * 218,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+    });
+  };
 
   const railClassName = [
     "home-feed__rail",
@@ -144,17 +119,38 @@ const BuildsRail = ({ builds }) => {
     .join(" ");
 
   return (
-    <div
-      className={railClassName}
-      ref={railRef}
-      onScroll={updateFades}
-      tabIndex={0}
-      role="region"
-      aria-label="Selected builds"
-    >
-      {builds.map((build) => (
-        <BuildCard key={build.name} build={build} />
-      ))}
+    <div className="home-feed__rail-wrap">
+      <div
+        className={railClassName}
+        ref={railRef}
+        onScroll={updateRailState}
+        tabIndex={0}
+        role="region"
+        aria-label="Selected builds"
+      >
+        {builds.map((build) => (
+          <BuildCard key={build.name} build={build} />
+        ))}
+      </div>
+      {scrollable && !atStart ? (
+        <button
+          className="home-feed__rail-arrow home-feed__rail-arrow--left"
+          type="button"
+          aria-label="Scroll builds left"
+          onClick={() => scrollRail(-1)}
+        >
+          ←
+        </button>
+      ) : null}
+      <button
+        className="home-feed__rail-arrow home-feed__rail-arrow--right"
+        type="button"
+        aria-label="Scroll builds right"
+        disabled={!scrollable || atEnd}
+        onClick={() => scrollRail(1)}
+      >
+        →
+      </button>
     </div>
   );
 };
@@ -196,7 +192,7 @@ const BookCard = ({ book, starColor }) => (
     <div className="home-feed-card__heading">
       <h3 className="home-feed-card__title">
         {book.title}
-        <ExternalArrow />
+        <InternalArrow />
       </h3>
       <FavoriteStars
         item={book}
@@ -273,7 +269,7 @@ const HomeFeed = () => {
         <SectionHead
           id="home-writing"
           title="Writing"
-          count={`${posts.length} ${posts.length === 1 ? "essay" : "essays"}`}
+          count={`${posts.length} latest`}
           href={SITE.profiles.substack}
           linkLabel="substack →"
         />
@@ -288,9 +284,9 @@ const HomeFeed = () => {
         <SectionHead
           id="home-reads"
           title="Recent reads"
-          count={`${recentReads.length} of ${bookshelfTotal}`}
+          count={`${bookshelfTotal} total`}
           to="/recent-reads"
-          linkLabel="full recent reads →"
+          linkLabel="all reads →"
         />
         <div
           className="home-feed__row"

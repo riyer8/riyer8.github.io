@@ -1,13 +1,22 @@
+/* The route area flexes inside the app shell (see App.css) instead of
+   forcing its own 100vh: short pages leave the leftover space above
+   the footer, tall pages grow past the viewport and scroll. */
 .page-transition {
   position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
   width: 100%;
-  min-height: 100vh;
+  min-height: 0;
   z-index: 1;
 }
 
 .page-transition__page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
   width: 100%;
-  min-height: 100vh;
+  min-height: 0;
 }
 
 .page-transition__veil {

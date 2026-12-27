@@ -11,7 +11,7 @@ const archiveData = [
       "coffee",
       "hungry"
     ],
-    "note": "my favorite matcha tonic + gf/df banana bread when i'm in dogpatch."
+    "note": "my favorite matcha tonic + gluten-free/dairy-free banana bread when i'm in dogpatch."
   },
   {
     "id": "up-thai",
@@ -25,7 +25,7 @@ const archiveData = [
       "hungry",
       "cozy"
     ],
-    "note": "my comfort thai spot i miss most in new york."
+    "note": "my comfort thai spot, and the one i miss most from new york."
   },
   {
     "id": "shizen",
@@ -58,12 +58,12 @@ const archiveData = [
     "id": "battery-spencer",
     "label": "Viewpoint",
     "name": "Battery Spencer",
-    "area": "Marin Headlands (SF)",
+    "area": "Marin Headlands (near SF)",
     "coast": "CA",
     "href": "https://maps.app.goo.gl/tdQriJxheX6kydtc9",
     "photo": "battery.JPEG",
     "moods": [
-      "need a view"
+      "a view"
     ],
     "note": "the best sunrise view of the golden gate."
   },
@@ -71,12 +71,12 @@ const archiveData = [
     "id": "coronado",
     "label": "Beach",
     "name": "Coronado Beach",
-    "area": "Coronado (SD)",
+    "area": "Coronado (San Diego)",
     "coast": "CA",
     "href": "https://maps.app.goo.gl/F3PwK2k8mz2VSftd9",
     "photo": "coronado.png",
     "moods": [
-      "need a view",
+      "a view",
       "cozy"
     ],
     "note": "honestly, the entire tombolo is gorgeous."
@@ -92,7 +92,7 @@ const archiveData = [
     "href": "https://maps.app.goo.gl/KcGLkyB6e56TfBV3A",
     "photo": "navy-pier.png",
     "moods": [
-      "need a view"
+      "a view"
     ],
     "note": "my favorite place to walk around in chicago."
   },
@@ -105,7 +105,7 @@ const archiveData = [
     "href": "https://maps.app.goo.gl/zAqh8XQFaYMqGmhk7",
     "photo": "riverwalk.png",
     "moods": [
-      "need a view"
+      "a view"
     ],
     "note": "literally so gorgeous and right in the middle of the city."
   }

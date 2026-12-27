@@ -58,7 +58,7 @@ const AboutPage = () => {
         <BackHomeLink className="about-page__home-link" />
 
         <section className="about-page__hero" aria-label="About Ramya">
-          <aside className="about-page__aside" aria-label="Photos and links">
+          <aside className="about-page__aside" aria-label="Photos">
             <AboutCarousel />
 
           </aside>
@@ -89,12 +89,21 @@ const AboutPage = () => {
               <p>
                 I also spend a lot of time returning to old interests and trying new ones.
                 Right now, I'm learning piano from scratch, something I've been incredibly excited about since taking a music theory class in college.
-                I love strava-ing my hikes, discovering new restaurants, and reading new books.
+                I love Strava-ing my hikes, discovering new restaurants, and reading new books.
               </p>
 
               <p>
                 I&apos;m fascinated by people, so I love thinking and talking about psychology, philosophy, history, daydreaming, and how society works.
-                I sometimes write about it on my Substack too.
+                I sometimes write about these things on my{" "}
+                <a
+                  href="https://ramyai.substack.com"
+                  className="about-page__email"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Substack
+                </a>{" "}
+                too.
               </p>
 
               <p>

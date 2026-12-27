@@ -5,7 +5,6 @@ const HomePage = () => {
   const containerStyle = {
     position: "relative",
     zIndex: 1,
-    minHeight: "100vh",
     display: "flex",
     fontFamily: "var(--font-ui)",
     margin: 0,

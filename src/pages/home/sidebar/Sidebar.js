@@ -33,7 +33,6 @@ const Sidebar = () => {
     flexDirection: "column",
     justifyContent: "flex-start",
     background: "transparent",
-    minHeight: "100vh",
     position: "relative",
     zIndex: 1,
     transition: "all 0.3s ease",

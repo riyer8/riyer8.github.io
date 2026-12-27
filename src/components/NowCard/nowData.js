@@ -2,10 +2,10 @@
 export const NOW_TICKER = [
   "building safety evals 🧪",
   "reading at a cafe ☕️",
-  "writing something new ✍️",
+  "writing something new ✏️",
   "hiking around California 🥾",
-  "rating new restaurants 🍽️",
-  "learning to play the piano 🎶"
+  "rating new restaurants 🥄",
+  "learning to play the piano 🎹"
 ];
 
 // ─── Now card: "now" tab ───
@@ -26,12 +26,12 @@ export const NOW_GROUPS = [
       {
         text: "music theory",
         emoji: "🎶",
-        note: "learned the basics when i was really young, forgot a lot of it, then took an intro to music theory class in college. now i'm picking it back up alongside piano."
+        note: "learned the basics when i was really young, forgot a lot of them, then took an intro to music theory class in college. now i'm picking it back up alongside piano."
       },
       {
-        text: "south african history",
+        text: "South African history",
         emoji: "📚",
-        note: "this interest sparked after taking history 47 (history of south africa) in college and i think the place is fascinating."
+        note: "this interest sparked after taking History 47 (History of South Africa) in college and i think the place is fascinating."
       }
     ]
   },
@@ -39,12 +39,12 @@ export const NOW_GROUPS = [
     label: "reading",
     fragments: [
       {
-        text: "the nightingale",
+        text: "The Nightingale",
         emoji: "🕊️",
         note: "new!"
       },
       {
-        text: "the almanack of naval ravikant",
+        text: "The Almanack of Naval Ravikant",
         emoji: "⚓",
         note: "new!"
       }
@@ -69,14 +69,9 @@ export const NOW_GROUPS = [
         note: "trying new restaurants and rating them on Beli!"
       },
       {
-        text: "hybrid bike hunt",
-        emoji: "🚲",
-        note: "still looking for the right one."
-      },
-      {
         text: "writing",
         emoji: "✏️",
-        note: "sometimes on my Substack, mostly just fragments jotted down."
+        note: "sometimes on my Substack, mostly just personal fragments jotted down."
       },
     ]
   }

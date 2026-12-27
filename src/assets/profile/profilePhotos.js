@@ -30,3 +30,8 @@ export const PROFILE_PHOTOS = PROFILE_ENTRIES.map(
 export const PROFILE_PHOTO_CAPTIONS = PROFILE_ENTRIES.map((entry) =>
   typeof entry.caption === "string" ? entry.caption : ""
 );
+
+/** Alt text for each photo above, in the same order. */
+export const PROFILE_PHOTO_ALTS = PROFILE_ENTRIES.map((entry) =>
+  typeof entry.alt === "string" && entry.alt ? entry.alt : "Ramya Iyer"
+);

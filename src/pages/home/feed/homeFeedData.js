@@ -152,7 +152,7 @@ export const FALLBACK_SUBSTACK_POSTS = [
     title: "swept by the icelandic glaciers.",
     url: "https://ramyai.substack.com/p/phone-in-iceland-waters",
     description:
-      "the first three days of iceland, holding on to memories, and a means of forced detachment",
+      "the first three days of iceland, holding on to memories, and a means of forced detachment.",
     dateLabel: "Jul 2026",
     image:
       "https://substackcdn.com/image/fetch/$s_!ksTE!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbb923086-6301-4ca9-b10b-bc634a684ac6_4000x1848.png",

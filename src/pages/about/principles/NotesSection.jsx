@@ -80,7 +80,7 @@ const NotesSection = () => {
       showToast("link copied!");
     } catch {
       window.location.hash = id;
-      showToast("link ready in the address bar");
+      showToast("link is in the address bar!");
     }
   };
 
@@ -106,6 +106,7 @@ const NotesSection = () => {
             bgColorDark={item.colorDark}
             theme={theme}
             isActive={selectedIndex === index}
+            isExpandable={Boolean(item.body?.trim() || item.source?.trim())}
             isHighlighted={highlightedId === item.id}
             onOpen={() => openAt(index)}
             onCopyLink={copyNoteLink}

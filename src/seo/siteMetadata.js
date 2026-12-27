@@ -8,6 +8,8 @@ export const SITE = {
     "Ramya Iyer.",
   aboutDescription:
     "Meet Ramya Iyer.",
+  bookshelfDescription:
+    "Ramya Iyer's recent reads: essays, books, and reading notes she keeps coming back to.",
   socialImage: "/assets/pageIcon.png",
   twitterHandle: "@ramya_iyer1",
   profiles: {

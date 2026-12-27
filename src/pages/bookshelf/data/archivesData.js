@@ -8,7 +8,7 @@ const archiveData = [
     dateAdded: "2025-12-22",
     category: "AI",
     medium: "essay",
-    tldr: "Models are able to optimize on taste.",
+    tldr: "Models are able to optimize for taste.",
     thoughts: "In a way, we want LLMs to be objectively correct. But what if we spin it around so that LLMs can learn our subjective preferences and have their own taste that influences their answers?",
     tags: ['taste', 'LLMs', 'personalization'],
     notes: `
@@ -17,7 +17,7 @@ const archiveData = [
 This is the image that can be found in the article, describing the methods of taste in different POVs.
 :::
 
-Like many consumer-related things (e.g. fashion, interests, music, etc.), taste is constantly evolving - there's never a perfect fit. Are there methods that we can employ to follow that trend? Are there patterns among these trends to develop a more dynamic taste algorithm?
+Like many consumer-related things (e.g. fashion, interests, music), taste is constantly evolving - there's never a perfect fit. Are there methods that we can employ to follow that trend? Are there patterns among these trends to develop a more dynamic taste algorithm?
 
 > This is what makes computational taste so fascinating: it forces us to ask whether machines can model something that is designed to change.
 
@@ -32,7 +32,7 @@ LoRe compares to other recommendation engines like collaborative ranking (CR).
 
 *LoRe seems to be stuck at an infrastructure bottleneck. Companies would need to build a pipeline for a continuous, real-time database that has millions of individual user vectors for every single action.*
 
-LoRe will probably not be productionized as itself, but the underlying concept and foundation would be similar to how multi-user, multi-preference AI systems are built at scale.
+LoRe probably won't be put into production as-is, but the underlying concept and foundation would be similar to how multi-user, multi-preference AI systems are built at scale.
 :::
 
 This can also lead to "Taste-as-a-Service APIs" that power personalized feeds across industries.
@@ -41,7 +41,7 @@ As mentioned in the article, models like TAPO (Textual Aesthetics Preference Opt
 
 This means not *just* understanding what the person is replying with but *how* they are replying to determine their taste / judgment embedding.
 
-This may also include understanding how **your friends'** taste fingerprint is evolving and training models to predict how your taste may evolve, critical data for businesses.
+This may also include understanding how **your friends'** taste fingerprints are evolving and training models to predict how your taste may evolve, critical data for businesses.
 
 > Emerging methods like LoRe show how to solve this: by modeling individual preferences as combinations of shared basis functions, you can personalize LLMs to each user’s taste with just a handful of examples. This sidesteps the need for full fine-tuning and avoids hardcoding users into static categories.
     `
@@ -127,7 +127,7 @@ Just another quote that I really loved about his distinction between great impro
 
   {
     title: "Take Aim, Even Badly",
-    author: "Jordan B Peterson",
+    author: "Jordan B. Peterson",
     url: "https://www.youtube.com/watch?v=ZwGDnSWmqhM",
     dateAdded: "2025-12-21",
     category: "advice",

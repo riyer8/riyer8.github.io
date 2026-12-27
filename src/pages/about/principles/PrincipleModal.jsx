@@ -48,10 +48,10 @@ const PrincipleModal = ({
       contentKey={`principle-${animationKey}`}
       titleId="principle-modal-title"
       labels={{
-        backdrop: "Close principle",
+        backdrop: "Close note",
         close: "Close",
-        previous: "Previous principle",
-        next: "Next principle",
+        previous: "Previous note",
+        next: "Next note",
       }}
       themeVars={themeVars}
       panelClassName="note-modal__panel--fixed-height principle-modal__panel"

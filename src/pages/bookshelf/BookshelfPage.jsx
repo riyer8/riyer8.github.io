@@ -47,12 +47,18 @@ const BookshelfPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 50;
 
-  const categories = useMemo(() => Array.from(new Set(bookshelfData.map(r => r.category).filter(Boolean))), []);
-  const mediums = useMemo(() => Array.from(new Set(bookshelfData.map(r => r.medium).filter(Boolean))), []);
-  const tagCounts = useMemo(() => countTags(bookshelfData), []);
-  const categoryCounts = useMemo(() => countByKey(bookshelfData, 'category'), []);
-  const mediumCounts = useMemo(() => countByKey(bookshelfData, 'medium'), []);
-  const favoriteCounts = useMemo(() => countFavoriteTiers(bookshelfData), []);
+  // Filter counts match the shown set: visible-only with archives off,
+  // every entry with archives on.
+  const countedEntries = useMemo(
+    () => (showArchives ? bookshelfData : bookshelfData.filter(item => !item.archives)),
+    [showArchives]
+  );
+  const categories = useMemo(() => Array.from(new Set(countedEntries.map(r => r.category).filter(Boolean))), [countedEntries]);
+  const mediums = useMemo(() => Array.from(new Set(countedEntries.map(r => r.medium).filter(Boolean))), [countedEntries]);
+  const tagCounts = useMemo(() => countTags(countedEntries), [countedEntries]);
+  const categoryCounts = useMemo(() => countByKey(countedEntries, 'category'), [countedEntries]);
+  const mediumCounts = useMemo(() => countByKey(countedEntries, 'medium'), [countedEntries]);
+  const favoriteCounts = useMemo(() => countFavoriteTiers(countedEntries), [countedEntries]);
 
   const topCategories = useMemo(
     () =>
@@ -209,8 +215,8 @@ const BookshelfPage = () => {
 
   const metadataItem = routeItem || selectedItem;
   const pageTitle = metadataItem?.title
-    ? formatPageTitle(metadataItem.title, "recent reads")
-    : formatPageTitle("recent reads");
+    ? formatPageTitle(metadataItem.title, "Recent Reads")
+    : formatPageTitle("Recent Reads");
   const pagePath = metadataItem
     ? `/recent-reads/${titleToSlug(metadataItem.title)}`
     : "/recent-reads";
@@ -572,7 +578,7 @@ const BookshelfPage = () => {
             <input
               id="bookshelf-search"
               className="bookshelf-search"
-              placeholder="Search reading notes..."
+              placeholder="Search reading notes…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -626,6 +632,21 @@ const BookshelfPage = () => {
               </tr>
             </thead>
             <tbody>
+              {filtered.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={4}
+                    style={{
+                      ...tdStyle,
+                      padding: '1.25rem 0.85rem',
+                      color: theme.colors.textSecondary,
+                      textAlign: 'center',
+                    }}
+                  >
+                    no entries match — try clearing search or filters
+                  </td>
+                </tr>
+              )}
               {paginatedData.map((row, i) => (
                 <tr
                   key={`${row.title}-${i}`}
@@ -812,7 +833,7 @@ const BookshelfPage = () => {
           fontSize: 'var(--text-caption)',
           color: theme.colors.textSecondary
         }}>
-          Credits to <a href="https://masonjwang.com/bookshelf" target="_blank" rel="noopener noreferrer" style={{ color: theme.colors.textSecondary, textDecoration: 'underline' }}>Mason Wang</a> for heavily inspiring this format and initial reads.
+          Credit to <a href="https://masonjwang.com/bookshelf" target="_blank" rel="noopener noreferrer" style={{ color: theme.colors.textSecondary, textDecoration: 'underline' }}>Mason Wang</a>, whose bookshelf heavily inspired this format and my initial reads.
         </div>
       </div>
 
@@ -823,7 +844,7 @@ const BookshelfPage = () => {
               key="bookshelf-backdrop"
               type="button"
               className="bookshelf-drawer-backdrop"
-              aria-label="Close reading notes"
+              aria-label="Close reading note"
               onClick={closeDetail}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -900,7 +921,7 @@ const BookshelfPage = () => {
                       ref={closeButtonRef}
                       type="button"
                       onClick={closeDetail}
-                      aria-label="Close reading notes"
+                      aria-label="Close reading note"
                       className="bookshelf-drawer__close"
                     >
                       ×
@@ -909,6 +930,17 @@ const BookshelfPage = () => {
                 </div>
 
                 <div className="bookshelf-detail__meta-row">
+                  {selectedItem.archives ? (
+                    <span
+                      style={{
+                        fontSize: 'var(--text-caption)',
+                        color: theme.colors.textSecondary,
+                        fontStyle: 'italic',
+                      }}
+                    >
+                      (archived)
+                    </span>
+                  ) : null}
                   {selectedItem.category ? (
                     <span
                       className="bookshelf-chip bookshelf-chip--cell bookshelf-chip--cat bookshelf-chip--static"

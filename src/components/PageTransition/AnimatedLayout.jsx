@@ -279,7 +279,11 @@ const AnimatedLayout = () => {
   useEffect(() => () => clearCascade(), [clearCascade]);
 
   if (prefersReducedMotion) {
-    return <div className="page-transition">{outlet}</div>;
+    return (
+      <div className="page-transition">
+        {outlet}
+      </div>
+    );
   }
 
   return (

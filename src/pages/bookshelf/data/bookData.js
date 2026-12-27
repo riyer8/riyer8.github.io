@@ -358,7 +358,7 @@ Some of my favorite quotes from this chapter of a much larger book:
     thoughts: "More of a true memoir than a self-improvement book (and I prefer it that way).",
     tags: ['self-belief', 'learning', 'creative-process', 'courage'],
     notes: `
-One of the reasons why I loved this book is the beginning of it seemed almost relatable. (Granted, by the end of the book, his life experiences are wildly different than anyone - even he - can imagine at 23).
+One of the reasons why I loved this book is the beginning of it seemed almost relatable. (Granted, by the end of the book, his life experiences are wildly different from anything anyone — even he — could have imagined at 23).
 > I was a disciple of the #hustle culture, committed to success at all costs, convinced that with enough willpower, anything was possible. All I had to do was *grind*, and it would work out.
 
 > Self-belief. That was it. Thomas had it. That fairy dust. The ability to convince the universe to change its mind.
@@ -375,7 +375,7 @@ One of the reasons why I loved this book is the beginning of it seemed almost re
     category: "psychology",
     archives: true,
     medium: "book",
-    tldr: "ex-CIA officers provide a handbook on how to detect deception.",
+    tldr: "Ex-CIA officers provide a handbook on how to detect deception.",
     thoughts: "While it provides good frameworks, I found that it was mostly a handbook rather than detailed frameworks.",
     tags: ['deception', 'mind'],
     notes: `

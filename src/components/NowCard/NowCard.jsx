@@ -158,8 +158,7 @@ const NowPane = () => {
 // tapping flips to the back, polaroid-style: name, area, quoted
 // note, one "best:" line, centred map link and a flip icon at the
 // bottom-right corner. Three cards per row in a 640px dialog.
-// The "I'm feeling…"
-// filter above the grid lights up the cards whose moods match.
+// The "mood:" filter above the grid lights up the cards whose moods match.
 const PLACES = PLACES_DATA.places;
 
 const PlaceCard = ({ place, dimmed }) => {
@@ -270,7 +269,7 @@ const UsesPane = () => {
   return (
     <div className="now-card__places">
       <div className="now-card__mood-filter">
-        <span className="now-card__mood-filter-label">I&rsquo;m feeling…</span>
+        <span className="now-card__mood-filter-label">mood:</span>
         {moods.map((item) => (
           <button
             key={item}
@@ -415,7 +414,7 @@ const NowCard = () => {
               }`}
               role="dialog"
               aria-modal="true"
-              aria-label="About Ramya"
+              aria-label="Now and favorite places"
             >
               <button
                 ref={closeRef}

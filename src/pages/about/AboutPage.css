@@ -3,7 +3,9 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  /* Fill leftover shell height so the footer stays visible at the
+     bottom on tall screens instead of hiding below a forced 100vh. */
+  flex: 1 0 auto;
   width: 100%;
   box-sizing: border-box;
   font-family: var(--font-ui);
@@ -23,9 +25,18 @@
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: clamp(0.75rem, 2vw, 1.25rem) clamp(1rem, 5vw, 3rem)
-    clamp(2rem, 5vw, 3rem);
+  /* Keep the fixed space below the principles grid modest: this
+     1.3rem plus the footer's 0.7rem top padding is 2rem total.
+     Any extra height on tall screens comes from the sticky-footer
+     flex leftover, not stacked fixed padding. */
+  padding: clamp(0.75rem, 2vw, 1.25rem) clamp(1rem, 5vw, 3rem) 1.3rem;
   box-sizing: border-box;
+}
+
+/* NotesSection carries its own bottom padding; zero it here so it
+   does not stack with the wrapper padding above. */
+.about-page__principles .notes-section {
+  padding-bottom: 0;
 }
 
 .about-page__home-link {
@@ -139,6 +150,10 @@
   .about-page__principles {
     padding-left: 1rem;
     padding-right: 1rem;
+  }
+
+  .about-page__principles {
+    padding-bottom: 1rem;
   }
 
   .about-page__hero {

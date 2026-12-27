@@ -10,6 +10,7 @@ const NoteBox = ({
   theme,
   onOpen,
   onCopyLink,
+  isExpandable = true,
   isActive,
   isHighlighted,
 }) => {
@@ -17,6 +18,7 @@ const NoteBox = ({
   const textColor = theme.isDarkMode ? "#fff" : "#000";
 
   const handleKeyDown = (event) => {
+    if (!isExpandable) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       onOpen();
@@ -32,15 +34,17 @@ const NoteBox = ({
   return (
     <div
       id={id}
-      role="button"
-      tabIndex={0}
+      role={isExpandable ? "button" : undefined}
+      tabIndex={isExpandable ? 0 : undefined}
       className={`note-box ${theme.isDarkMode ? "dark-mode" : ""} ${
         isActive ? "note-box--active" : ""
-      } ${isHighlighted ? "note-box--flash" : ""}`}
+      } ${isHighlighted ? "note-box--flash" : ""} ${
+        isExpandable ? "" : "note-box--static"
+      }`}
       style={{ background: backgroundColor, color: textColor }}
-      onClick={onOpen}
-      onKeyDown={handleKeyDown}
-      aria-label={`Open principle: ${text}`}
+      onClick={isExpandable ? onOpen : undefined}
+      onKeyDown={isExpandable ? handleKeyDown : undefined}
+      aria-label={isExpandable ? `Open note: ${text}` : undefined}
     >
       {id ? (
         <a
