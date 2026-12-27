@@ -11,3 +11,9 @@ export const SEASONAL_TOGGLE_ON_MESSAGES = {
 };
 
 export const SEASONAL_TOGGLE_OFF_MESSAGE = "back to just the background";
+
+// Particles only render in light mode, so toggling on in dark mode
+// saves the preference but shows nothing yet — say so instead of
+// claiming the season arrived.
+export const SEASONAL_TOGGLE_ON_DARK_MESSAGE =
+  "saved — particles show in light mode, not dark";

@@ -109,7 +109,9 @@
   display: flex;
   align-items: center;
   gap: 0.7rem;
+  box-sizing: border-box;
   width: 100%;
+  user-select: none;
   margin: 0;
   padding: 0.55rem 0.65rem;
   border: 0;
@@ -126,7 +128,9 @@
   background: color-mix(in srgb, var(--cp-accent) 16%, transparent);
 }
 
-.command-palette__item:hover {
+/* Hover syncs the active index, so the hovered item is normally the
+   active one; keep the stronger active highlight on it. */
+.command-palette__item:hover:not(.is-active) {
   background: color-mix(in srgb, var(--cp-accent) 10%, transparent);
 }
 
@@ -159,7 +163,7 @@
 
 .command-palette__item:hover .command-palette__arrow,
 .command-palette__item.is-active .command-palette__arrow {
-  color: var(--cp-accent);
+  color: var(--cp-accent-text);
 }
 
 @media (prefers-reduced-motion: reduce) {

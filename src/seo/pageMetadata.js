@@ -118,6 +118,31 @@ export function usePageMetadata({
       property: "og:image",
       content: imageUrl,
     });
+    // Dimensions/alt are known only for the default social image
+    // (pageIcon.png, 500×500); a custom image must not inherit them.
+    if (image === SITE.socialImage) {
+      upsertMeta('meta[property="og:image:width"]', {
+        property: "og:image:width",
+        content: "500",
+      });
+      upsertMeta('meta[property="og:image:height"]', {
+        property: "og:image:height",
+        content: "500",
+      });
+      upsertMeta('meta[property="og:image:alt"]', {
+        property: "og:image:alt",
+        content: SITE.name,
+      });
+      upsertMeta('meta[name="twitter:image:alt"]', {
+        name: "twitter:image:alt",
+        content: SITE.name,
+      });
+    } else {
+      document.head.querySelector('meta[property="og:image:width"]')?.remove();
+      document.head.querySelector('meta[property="og:image:height"]')?.remove();
+      document.head.querySelector('meta[property="og:image:alt"]')?.remove();
+      document.head.querySelector('meta[name="twitter:image:alt"]')?.remove();
+    }
     upsertMeta('meta[property="og:site_name"]', {
       property: "og:site_name",
       content: SITE.shortName,

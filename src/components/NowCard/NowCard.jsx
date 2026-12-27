@@ -65,6 +65,7 @@ const NowPane = () => {
   };
   return (
     <div className="now-card__now-pane">
+      <p className="now-card__hint">tap for a note</p>
       {NOW_GROUPS.map((group, groupIndex) => {
         const shownFragment = shown[group.label];
         const noteOpen =
@@ -132,13 +133,15 @@ const NowPane = () => {
               aria-hidden={!noteOpen}
             >
               {shownFragment ? (
-                <div className="now-card__fragment-note">
-                  <span className="now-card__note-for">
-                    {shownFragment.text}
-                  </span>
-                  <p className="now-card__note-text">
-                    {shownFragment.note}
-                  </p>
+                <div className="now-card__note-clip">
+                  <div className="now-card__fragment-note">
+                    <span className="now-card__note-for">
+                      {shownFragment.text}
+                    </span>
+                    <p className="now-card__note-text">
+                      {shownFragment.note}
+                    </p>
+                  </div>
                 </div>
               ) : null}
             </div>
@@ -168,24 +171,50 @@ const PlaceCard = ({ place, dimmed }) => {
   const bestBits = [place.bestFor, place.bestTime].filter(Boolean);
   const flip = () => setFlipped((value) => !value);
 
+  // The flip control is a real <button> overlaid outside the
+  // rotating card, so the map link on the back is never nested inside
+  // another interactive element. Clicking/tapping the card itself
+  // still flips it for pointer users; keyboard and screen-reader
+  // users use the flip button, which keeps focus across the flip.
+  // The hidden face is inert + aria-hidden (and its link drops out
+  // of the tab order) so it is neither tabbable nor read out early.
+  // A mood-dimmed card is likewise inert as a whole, with the flip
+  // button disabled and no card click, so it cannot be flipped or
+  // tabbed to until the filter matches it again.
   return (
-    <div className={`now-card__place${dimmed ? " is-dimmed" : ""}`}>
+    <div
+      className={`now-card__place${dimmed ? " is-dimmed" : ""}`}
+      aria-hidden={dimmed || undefined}
+      ref={(node) => {
+        if (node) node.inert = dimmed;
+      }}
+    >
+      <button
+        type="button"
+        className="now-card__place-flip"
+        aria-pressed={flipped}
+        aria-label={`${place.name}, ${place.area}. ${
+          flipped ? "Show photo" : "Show details"
+        }`}
+        disabled={dimmed}
+        onClick={flip}
+      >
+        <span className="now-card__place-flip-icon" aria-hidden="true">
+          ↻
+        </span>
+      </button>
       <div
         className={`now-card__place-inner${flipped ? " is-flipped" : ""}`}
-        role="button"
-        tabIndex={0}
-        aria-label={`${place.name}, ${place.area}. Activate to flip the card.`}
-        onClick={flip}
-        onKeyDown={(event) => {
-          // Don't flip when the keypress is on the map link inside.
-          if (event.target !== event.currentTarget) return;
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            flip();
-          }
-        }}
+        aria-disabled={dimmed || undefined}
+        onClick={dimmed ? undefined : flip}
       >
-        <div className="now-card__place-face now-card__place-front">
+        <div
+          className="now-card__place-face now-card__place-front"
+          aria-hidden={flipped}
+          ref={(node) => {
+            if (node) node.inert = flipped;
+          }}
+        >
           {place.coast ? (
             <span className="now-card__place-stamp" aria-hidden="true">
               {place.coast}
@@ -196,6 +225,10 @@ const PlaceCard = ({ place, dimmed }) => {
               className="now-card__place-photo"
               src={photoSrc}
               alt=""
+              width={372}
+              height={316}
+              loading="lazy"
+              decoding="async"
               onError={() => setImgOk(false)}
             />
           ) : (
@@ -205,6 +238,9 @@ const PlaceCard = ({ place, dimmed }) => {
           )}
           <div className="now-card__place-body">
             <div className="now-card__place-name">{place.name}</div>
+            {place.area ? (
+              <div className="now-card__place-area">{place.area}</div>
+            ) : null}
             {(place.moods || []).length > 0 ? (
               <div className="now-card__place-moods">
                 {place.moods.map((mood) => (
@@ -214,14 +250,15 @@ const PlaceCard = ({ place, dimmed }) => {
                 ))}
               </div>
             ) : null}
-            <div className="now-card__place-front-foot">
-              <span className="now-card__place-flip-icon" aria-hidden="true">
-                ↻
-              </span>
-            </div>
           </div>
         </div>
-        <div className="now-card__place-face now-card__place-back">
+        <div
+          className="now-card__place-face now-card__place-back"
+          aria-hidden={!flipped}
+          ref={(node) => {
+            if (node) node.inert = !flipped;
+          }}
+        >
           {place.coast ? (
             <span className="now-card__place-stamp" aria-hidden="true">
               {place.coast}
@@ -234,11 +271,13 @@ const PlaceCard = ({ place, dimmed }) => {
           {place.note ? (
             <p className="now-card__place-note">“{place.note}”</p>
           ) : null}
-          <div className="now-card__place-back-divider" aria-hidden="true">✳</div>
           {bestBits.length > 0 ? (
-            <div className="now-card__place-best-line">
-              best: {bestBits.join(" · ")}
-            </div>
+            <>
+              <div className="now-card__place-back-divider" aria-hidden="true">✳</div>
+              <div className="now-card__place-best-line">
+                best: {bestBits.join(" · ")}
+              </div>
+            </>
           ) : null}
           {place.href ? (
             <a
@@ -247,14 +286,12 @@ const PlaceCard = ({ place, dimmed }) => {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open ${place.name} in Google Maps`}
+              tabIndex={flipped && !dimmed ? 0 : -1}
               onClick={(event) => event.stopPropagation()}
             >
               <span className="now-card__map-emoji" aria-hidden="true">📍</span> map
             </a>
           ) : null}
-          <span className="now-card__place-flip-icon" aria-hidden="true">
-            ↻
-          </span>
         </div>
       </div>
     </div>
@@ -281,6 +318,9 @@ const UsesPane = () => {
             {item}
           </button>
         ))}
+        <span className="now-card__hint now-card__hint--places">
+          tap to flip
+        </span>
       </div>
       <div className="now-card__place-grid">
         {PLACES.map((place) => (
@@ -300,6 +340,8 @@ const NowCard = () => {
   const { theme } = useTheme();
   const chipRef = useRef(null);
   const closeRef = useRef(null);
+  const rootRef = useRef(null);
+  const dialogRef = useRef(null);
   const tabRefs = useRef({});
   const [tab, setTab] = useState("now");
   const tabListId = useId();
@@ -319,23 +361,108 @@ const NowCard = () => {
       setTab("now");
       return undefined;
     }
+    // Remember the opener so focus returns there on close (the chip
+    // for a direct click; whatever had focus when opened another
+    // way). Fall back to the chip if that element is gone, is the
+    // body, or lives inside the dialog itself.
+    const previouslyFocused = document.activeElement;
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    // Locking scroll removes the scrollbar, which widens the layout
+    // and makes the page behind the dialog jump. Reserve exactly the
+    // scrollbar's width as body padding first (same compensation as
+    // the command palette), then lock; restore both on close.
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      const currentPaddingRight =
+        parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+    }
     document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    // Make everything outside the portal inert while the modal is
+    // open, so keyboard/screen-reader/pointer users cannot reach
+    // the page behind it. Previous inert/aria-hidden values are
+    // restored on close (another overlay may have set them). The
+    // Tab trap on the dialog root covers browsers without inert.
+    const background = Array.from(document.body.children)
+      .filter(
+        (node) =>
+          node !== rootRef.current &&
+          node.tagName !== "SCRIPT" &&
+          node.tagName !== "STYLE",
+      )
+      .map((node) => ({
+        node,
+        inert: node.inert,
+        ariaHidden: node.getAttribute("aria-hidden"),
+      }));
+    // Move focus into the dialog before hiding the background, so
+    // focus never sits inside an aria-hidden subtree.
+    closeRef.current?.focus({ preventScroll: true });
+    background.forEach(({ node }) => {
+      node.inert = true;
+      node.setAttribute("aria-hidden", "true");
+    });
     const onKeyDown = (event) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
         close();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown);
+      background.forEach(({ node, inert, ariaHidden }) => {
+        node.inert = inert;
+        if (ariaHidden === null) {
+          node.removeAttribute("aria-hidden");
+        } else {
+          node.setAttribute("aria-hidden", ariaHidden);
+        }
+      });
       document.body.style.overflow = previousOverflow;
-      chipRef.current?.focus();
+      document.body.style.paddingRight = previousPaddingRight;
+      const restoreTarget =
+        previouslyFocused instanceof HTMLElement &&
+        previouslyFocused !== document.body &&
+        previouslyFocused.isConnected &&
+        !rootRef.current?.contains(previouslyFocused)
+          ? previouslyFocused
+          : chipRef.current;
+      restoreTarget?.focus({ preventScroll: true });
     };
   }, [isOpen, close]);
+
+  // Keep Tab inside the dialog (wrapping at both ends), including
+  // when focus somehow lands on the backdrop or outside the dialog.
+  const onDialogKeyDown = (event) => {
+    if (event.key !== "Tab" || !dialogRef.current) return;
+    const focusable = Array.from(
+      dialogRef.current.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter(
+      (node) =>
+        node.tabIndex >= 0 &&
+        !node.closest('[aria-hidden="true"]') &&
+        node.getClientRects().length > 0,
+    );
+    if (focusable.length === 0) {
+      event.preventDefault();
+      return;
+    }
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || !dialogRef.current.contains(active))) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && (active === last || !dialogRef.current.contains(active))) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  };
 
   const selectTab = (id) => {
     setTab(id);
@@ -401,14 +528,24 @@ const NowCard = () => {
       </button>
       {isOpen
         ? createPortal(
-          <div className="now-card" style={themeVars}>
+          <div
+            className="now-card"
+            style={themeVars}
+            ref={rootRef}
+            onKeyDown={onDialogKeyDown}
+          >
+            {/* Pointer-only dismiss layer: out of the tab order and
+                hidden from AT — the labelled Close button (and
+                Escape) is the accessible way out. */}
             <button
               type="button"
               className="now-card__backdrop"
-              aria-label="Close now card"
+              aria-hidden="true"
+              tabIndex={-1}
               onClick={close}
             />
             <div
+              ref={dialogRef}
               className={`now-card__dialog${
                 tab === "now" ? " now-card__dialog--short" : ""
               }`}

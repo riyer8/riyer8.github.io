@@ -132,6 +132,11 @@ export function getRecentReads(
       author: formatAuthors(item.author),
       category: item.category || "",
       medium: item.medium || "",
+      // Ramya's existing thinking only (tldr, else thoughts), in
+      // full; the homepage card wraps it with no truncation.
+      thinking: String(item.tldr || item.thoughts || "")
+        .replace(/\s+/g, " ")
+        .trim(), 
       favorites: item.favorites,
       favorite: item.favorite,
       dateLabel: formatMonthYear(item.dateAdded),
@@ -139,6 +144,10 @@ export function getRecentReads(
     }));
 }
 
+// Last resort only: shown when there is no valid cache of the last
+// successful feed fetch and the live RSS request fails. Image URLs use
+// Substack's own w_848,c_limit CDN transform so the cards never download
+// the full-size originals.
 export const FALLBACK_SUBSTACK_POSTS = [
   {
     title: "All I feel is free now.",
@@ -146,7 +155,7 @@ export const FALLBACK_SUBSTACK_POSTS = [
     description: "I always have myself to return to.",
     dateLabel: "Jul 2026",
     image:
-      "https://substackcdn.com/image/fetch/$s_!npKP!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa60ce37d-ea13-4622-986c-10c1dfcb1742_5712x4284.heic",
+      "https://substackcdn.com/image/fetch/$s_!npKP!,w_848,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fa60ce37d-ea13-4622-986c-10c1dfcb1742_5712x4284.heic",
   },
   {
     title: "swept by the icelandic glaciers.",
@@ -155,6 +164,6 @@ export const FALLBACK_SUBSTACK_POSTS = [
       "the first three days of iceland, holding on to memories, and a means of forced detachment.",
     dateLabel: "Jul 2026",
     image:
-      "https://substackcdn.com/image/fetch/$s_!ksTE!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbb923086-6301-4ca9-b10b-bc634a684ac6_4000x1848.png",
+      "https://substackcdn.com/image/fetch/$s_!ksTE!,w_848,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fbb923086-6301-4ca9-b10b-bc634a684ac6_4000x1848.png",
   },
 ];

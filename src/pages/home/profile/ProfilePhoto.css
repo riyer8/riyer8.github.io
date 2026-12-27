@@ -1,10 +1,16 @@
 .profile-photo-wrap {
   margin: 0;
-  width: min(100%, 14rem);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .profile-photo__caption {
   margin: 0.5rem 0 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: break-word;
   font-family: var(--font-serif, Georgia, serif);
   font-style: italic;
   font-size: var(--text-caption);
@@ -16,8 +22,15 @@
 .profile-photo {
   display: block;
   position: relative;
-  width: min(100%, 14rem);
-  aspect-ratio: 4 / 5;
+  width: 100%;
+  box-sizing: border-box;
+  /* The photos themselves are portrait, roughly 3:4
+     (stanford 474x666, katla 408x564, palace/twin-peaks
+     exactly 3:4). The frame keeps that proportion at the
+     full sidebar width, so widening the photo also makes
+     it proportionally taller — never height-capped or
+     squeezed into a landscape crop. */
+  aspect-ratio: 3 / 4;
   height: auto;
   padding: 0;
   border: 0;

@@ -1,6 +1,6 @@
 .home-feed {
   width: 100%;
-  max-width: 64rem;
+  max-width: 70rem;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -8,6 +8,25 @@
   text-align: left;
   color: var(--home-text);
   font-family: var(--font-ui);
+}
+
+/* Theme-toggle clearance. The fixed toggle is 44px at top/right
+   1rem, so its left edge sits 60px from the viewport's right edge;
+   the feed's right edge must stay at least 72px in (12px gap) or
+   the toggle overlaps the status ticker, section-head links and
+   cards as they pass the top-right corner. At desktop widths up
+   to 1620px the old right gutter alone (20-32px) was not enough,
+   so the whole feed — ticker, heads and cards together, sharing
+   one right edge — insets by 3.25rem: right-edge inset becomes
+   72px at 950px wide, 76px at 1200px, ~81px at 1440px. Above
+   1620px the centered measure already insets the feed >=72px
+   (216px at 1920px), so no reserve is needed there. On mobile
+   the ticker starts below the mobile header (~109px down, under
+   the toggle's 60px bottom edge), so it never overlaps either. */
+@media (min-width: 901px) and (max-width: 1620px) {
+  .home-feed {
+    width: calc(100% - 3.25rem);
+  }
 }
 
 .home-feed__intro {
@@ -21,11 +40,17 @@
 .home-feed .status-widget {
   width: 100%;
   box-sizing: border-box;
+  /* Overrides the widget's default --space-section (2.5rem) top
+     margin: MainContent desktop top padding (1.25rem) + this
+     1.5rem puts the ticker box top at 2.75rem, level with the
+     sidebar name block. On mobile it simply trims the gap
+     under the mobile header. */
+  margin-top: 1.5rem;
 }
 
-/* Writing: back to the original vertical media cards, but in two
-   columns so the two Substack posts stretch to fill the section
-   instead of leaving an empty third column. A third post wraps below.
+/* Writing: back to the original vertical media cards, in two
+   columns for the two Substack posts (limit 2 in HomeFeed.jsx),
+   so they stretch to fill the section with no empty third column.
    Double-class on purpose: the base .home-feed__row rule comes later
    in this file with the same specificity, so a single-class rule here
    was losing to it and the section stayed 3 columns. */
@@ -38,43 +63,56 @@
   flex-direction: column;
   gap: 0.85rem;
   min-width: 0;
+  /* Anchor/scroll clearance for the fixed theme toggle, without
+     insetting the section head from the cards below it. */
+  scroll-margin-top: 4.5rem;
 }
 
 .home-feed__section-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .home-feed__section-title {
   margin: 0;
+  min-width: 0;
   font-family: var(--font-ui);
-  font-size: 0.72rem;
-  font-weight: var(--weight-medium);
-  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--home-muted);
+  color: var(--home-text);
 }
 
 .home-feed__section-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin-left: auto;
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
-  color: var(--home-accent);
+  line-height: 1.25;
+  color: var(--home-accent-text);
   text-decoration: none;
   white-space: nowrap;
+}
+
+.home-feed__section-link-arrow {
+  display: inline-block;
+  flex: 0 0 auto;
+  line-height: 1;
 }
 
 .home-feed__section-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-.home-feed__section-count {
-  font-weight: var(--weight-regular);
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .home-feed-card__why {
@@ -83,7 +121,7 @@
   font-style: italic;
   font-size: 1rem;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--home-accent) 70%, var(--home-text));
+  color: var(--home-accent-text);
 }
 
 .home-feed__row {
@@ -105,15 +143,16 @@
 
 .home-feed__rail {
   display: flex;
-  gap: 10px;
+  /* Same gap as the Recent reads row (0.85rem). */
+  gap: 14px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   /* Match the snapport to the rail padding so the first card snaps at
      the true start (scrollLeft 0) instead of a few pixels in, where
      the left edge fade would incorrectly stay on. */
-  scroll-padding: 0 34px 0 2px;
-  padding: 2px 34px 8px 2px;
+  scroll-padding: 0 30px 0 2px;
+  padding: 2px 30px 8px 2px;
   /* No visible scrollbar — the edge arrows, edge fade, and peek signal
      the rail scrolls. Scrolling itself (wheel, trackpad, keyboard) is
      unchanged. */
@@ -130,21 +169,25 @@
    bottom. Surface, border, radius, and text use the same theme
    variables as the other homepage boxes (Writing / Recent reads). */
 .home-feed__rail > .home-feed-card--build {
-  flex: 0 0 205px;
-  width: 205px;
-  height: 122px;
-  padding: 12px;
-  gap: 7px;
+  flex: 0 0 232px;
+  width: 232px;
+  height: 150px;
+  /* Same padding and internal gap as the Recent reads cards
+     (.home-feed-card / .home-feed-card--book). */
+  padding: 1.05rem 1.2rem 1.1rem;
+  gap: 0.55rem;
   border: 1px solid var(--home-border);
   border-radius: 14px;
   background: var(--home-card);
   color: var(--home-text);
   box-shadow: none;
   scroll-snap-align: start;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .home-feed__rail > .home-feed-card--build:focus-visible {
-  outline: 2px solid var(--home-accent);
+  outline: 2px solid var(--home-accent-text);
   outline-offset: 2px;
 }
 
@@ -153,53 +196,98 @@
    (--font-ui, semibold, 0.92rem stepping down to 0.85rem / 0.82rem). */
 .home-feed__rail .home-feed-card--build .home-feed-card__title {
   display: block;
-  overflow: visible;
+  flex: 0 0 auto;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   -webkit-line-clamp: unset;
   color: var(--home-text);
-  overflow-wrap: anywhere;
 }
 
 .home-feed__rail .home-feed-card--build .home-feed-card__why {
-  display: block;
-  overflow: visible;
-  -webkit-line-clamp: unset;
+  /* Fixed 150px card: title (1 line) + why (up to 3 lines) + github
+     label fits, so all six current why lines read in full. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: break-word;
   font-size: 14px;
   line-height: 1.3;
-  /* Same accent-tinted why color the build cards had before. */
-  color: color-mix(in srgb, var(--home-accent) 70%, var(--home-text));
+  /* Text-safe accent (bright teal tint was ~3:1 in light mode). */
+  color: var(--home-accent-text);
 }
 
 .home-feed-card__github {
   margin-top: auto;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 10px;
-  /* Same muted treatment as the other homepage card meta lines. */
-  color: color-mix(in srgb, var(--home-muted) 85%, transparent);
+  /* Full muted (no 85% fade) so 10px meta stays readable. */
+  color: var(--home-muted);
 }
 
 a.home-feed-card--build:hover .home-feed-card__github,
 a.home-feed-card--build:focus-visible .home-feed-card__github {
-  color: var(--home-accent);
+  color: var(--home-accent-text);
 }
 
 .home-feed__rail-arrow {
   position: absolute;
-  top: 42px;
+  /* Vertically centred on the 150px card (2px rail top padding +
+     (150 - 30) / 2). */
+  top: 62px;
   z-index: 2;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 1px solid
     color-mix(in srgb, var(--home-accent) 55%, var(--home-border));
   border-radius: 999px;
   background: var(--home-card);
-  color: var(--home-accent);
+  color: var(--home-accent-text);
   box-shadow: 0 6px 18px
     color-mix(in srgb, var(--home-text) 16%, transparent);
   font: inherit;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
+  /* Entrance: fade in after the rest of the page cascade (the
+     .arrows-entered class is added once on mount from HomeFeed.jsx),
+     then rest slightly transparent until the pointer is over/near
+     the rail. Opacity only, so no layout shift. */
+  opacity: 0;
+  transition: opacity 0.6s ease, border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.home-feed__rail-wrap.arrows-entered .home-feed__rail-arrow {
+  opacity: 0.55;
+}
+
+.home-feed__rail-wrap.arrows-entered:hover .home-feed__rail-arrow,
+.home-feed__rail-wrap.arrows-entered:focus-within .home-feed__rail-arrow {
+  opacity: 0.9;
+  transition-duration: 0.25s;
+}
+
+.home-feed__rail-wrap .home-feed__rail-arrow:hover:not(:disabled),
+.home-feed__rail-wrap .home-feed__rail-arrow:focus-visible {
+  opacity: 1;
+  transition-duration: 0.25s;
+}
+
+/* Touch has no hover to brighten it, so rest brighter there. */
+@media (pointer: coarse) {
+  .home-feed__rail-wrap.arrows-entered .home-feed__rail-arrow {
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-feed__rail-arrow {
+    transition: none;
+  }
 }
 
 .home-feed__rail-arrow--right {
@@ -215,13 +303,15 @@ a.home-feed-card--build:focus-visible .home-feed-card__github {
   background: color-mix(in srgb, var(--home-accent) 10%, var(--home-card));
 }
 
-.home-feed__rail-arrow:disabled {
-  opacity: 0;
+.home-feed__rail-wrap .home-feed__rail-arrow:disabled {
+  /* !important so rail-hover brightening never resurrects the
+     at-start/at-end arrow. */
+  opacity: 0 !important;
   pointer-events: none;
 }
 
 .home-feed__rail-arrow:focus-visible {
-  outline: 2px solid var(--home-accent);
+  outline: 2px solid var(--home-accent-text);
   outline-offset: 2px;
 }
 
@@ -275,7 +365,7 @@ a.home-feed-card--build:focus-visible .home-feed-card__github {
 /* Keyboard focus ring for the rail (it is focusable so it can be scrolled
    with arrow keys). Offset so the mask never clips it. */
 .home-feed__rail:focus-visible {
-  outline: 2px solid var(--home-accent);
+  outline: 2px solid var(--home-accent-text);
   outline-offset: 2px;
 }
 
@@ -330,7 +420,7 @@ a.home-feed-card:hover {
 }
 
 a.home-feed-card:hover .home-feed-card__arrow {
-  color: var(--home-accent);
+  color: var(--home-accent-text);
 }
 
 .home-feed-card__body {
@@ -346,25 +436,6 @@ a.home-feed-card:hover .home-feed-card__arrow {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
-}
-
-.home-feed-card__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0.35rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.home-feed-card__tag {
-  padding: 0.18rem 0.55rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--home-accent) 16%, transparent);
-  color: color-mix(in srgb, var(--home-accent) 55%, var(--home-text));
-  font-size: 0.72rem;
-  font-weight: var(--weight-medium);
-  line-height: 1.4;
 }
 
 .home-feed-card--book {
@@ -387,8 +458,23 @@ a.home-feed-card:hover .home-feed-card__arrow {
   margin-top: 0.15rem;
 }
 
-.home-feed-card--book .home-feed-card__tags {
-  margin-top: 0;
+/* Ramya's existing thinking in full, wrapped — no truncation.
+   The row stretches all cards to the tallest one's height and
+   .home-feed-card__meta's margin-top: auto pins author/date to
+   the bottom, so a longer TLDR just makes the row taller. */
+.home-feed-card__thinking {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-family: var(--font-serif, Georgia, serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--home-muted);
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: break-word;
 }
 
 .home-feed-card__meta {
@@ -396,7 +482,7 @@ a.home-feed-card:hover .home-feed-card__arrow {
   margin-top: auto;
   font-size: 0.78rem;
   line-height: 1.4;
-  color: color-mix(in srgb, var(--home-muted) 85%, transparent);
+  color: var(--home-muted);
 }
 
 .home-feed-card--media {
@@ -469,9 +555,17 @@ a.home-feed-card:hover .home-feed-card__arrow {
   }
 }
 
+@media (max-width: 600px) {
+  /* Writing stacks to one column on phones instead of squeezing
+     two media cards side by side. */
+  .home-feed__row.home-feed__row--writing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 520px) {
   .home-feed__rail > .home-feed-card--build {
-    flex-basis: 190px;
-    width: 190px;
+    flex-basis: 214px;
+    width: 214px;
   }
 }

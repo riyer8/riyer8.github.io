@@ -1,4 +1,23 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+
+/* Stored choice wins; with none (or a corrupt one) the first visit
+   follows prefers-color-scheme. The inline script in
+   public/index.html applies the same rule before first paint. */
+const readStoredTheme = () => {
+    try {
+        const saved = localStorage.getItem('theme');
+        if (saved === null) return null;
+        const parsed = JSON.parse(saved);
+        return typeof parsed === 'boolean' ? parsed : null;
+    } catch {
+        return null;
+    }
+};
+
+const systemPrefersDark = () =>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches;
 
 const ThemeContext = createContext(null);
 
@@ -12,15 +31,36 @@ export const useTheme = () => {
 
 export const ThemeProvider = ({ children }) => {
     const [isDarkMode, setIsDarkMode] = useState(() => {
-        const saved = localStorage.getItem('theme');
-        return saved ? JSON.parse(saved) : false;
+        const stored = readStoredTheme();
+        return stored !== null ? stored : systemPrefersDark();
     });
+    // Only an explicit toggle becomes a stored choice; following the
+    // system preference must not freeze it into localStorage, or later
+    // system changes would never be picked up.
+    const hasExplicitChoiceRef = useRef(readStoredTheme() !== null);
 
     useEffect(() => {
-        localStorage.setItem('theme', JSON.stringify(isDarkMode));
+        if (!hasExplicitChoiceRef.current) return;
+        try {
+            localStorage.setItem('theme', JSON.stringify(isDarkMode));
+        } catch {
+            // Storage unavailable (private mode etc.) — theme still
+            // applies for this session.
+        }
     }, [isDarkMode]);
 
+    useEffect(() => {
+        if (typeof window.matchMedia !== 'function') return undefined;
+        const query = window.matchMedia('(prefers-color-scheme: dark)');
+        const onChange = (event) => {
+            if (!hasExplicitChoiceRef.current) setIsDarkMode(event.matches);
+        };
+        query.addEventListener?.('change', onChange);
+        return () => query.removeEventListener?.('change', onChange);
+    }, []);
+
     const toggleTheme = () => {
+        hasExplicitChoiceRef.current = true;
         setIsDarkMode(prev => !prev);
     };
 
@@ -40,6 +80,13 @@ export const ThemeProvider = ({ children }) => {
 
             /* Brand accents (DO NOT animate icons with these) */
             accent: '#4ECDC4',
+            /* Accent for TEXT and focus outlines only. The bright teal
+               is ~1.84:1 on the light background (unreadable as text),
+               so light mode uses the darker teal (~5.19:1 on #f8f9fa,
+               ~5.47:1 on white cards); dark mode keeps the bright teal
+               (~9.0:1 on #1a1a1a). Fills, borders, dots and hover
+               backgrounds keep using `accent` in both modes. */
+            accentText: isDarkMode ? '#4ECDC4' : '#0F766E',
             accentSecondary: '#FFB347',
 
             /* Borders / UI chrome */
@@ -68,7 +115,24 @@ export const ThemeProvider = ({ children }) => {
         const root = document.documentElement;
         root.style.setProperty('--font-brand', theme.fonts.brand);
         root.style.setProperty('--font-ui', theme.fonts.base);
-    }, [theme.fonts.brand, theme.fonts.base]);
+        /* Global accent tokens so plain CSS (e.g. the focus-visible
+           outline in index.css) can use the text-safe accent without
+           every component threading an inline variable. Defaults for
+           first paint / prerender live in styles/typography.css. */
+        root.style.setProperty('--accent', theme.colors.accent);
+        root.style.setProperty('--accent-text', theme.colors.accentText);
+        /* Native chrome (scrollbars, form controls, overscroll) and
+           the browser UI tint follow the active theme. */
+        root.style.colorScheme = isDarkMode ? 'dark' : 'light';
+        root.dataset.theme = isDarkMode ? 'dark' : 'light';
+        let themeColor = document.head.querySelector('meta[name="theme-color"]');
+        if (!themeColor) {
+            themeColor = document.createElement('meta');
+            themeColor.setAttribute('name', 'theme-color');
+            document.head.appendChild(themeColor);
+        }
+        themeColor.setAttribute('content', theme.colors.background);
+    }, [theme.fonts.brand, theme.fonts.base, theme.colors.accent, theme.colors.accentText, theme.colors.background, isDarkMode]);
 
     return (
         <ThemeContext.Provider value={{ theme, toggleTheme }}>

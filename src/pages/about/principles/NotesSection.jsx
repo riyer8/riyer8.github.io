@@ -94,6 +94,7 @@ const NotesSection = () => {
       <h2 className="notes-section__title" style={{ color: theme.colors.text }}>
         Things I keep coming back to
       </h2>
+      <p className="notes-section__hint">tap to open</p>
 
       <div className="notes-section__grid">
         {allNotes.map((item, index) => (

@@ -14,7 +14,12 @@
   border-right: 1px solid var(--mobile-sidebar-border);
   box-shadow: var(--mobile-sidebar-shadow, none);
   transform: translateX(-100%);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Hidden once closed (not focusable / not in the accessibility tree,
+     backing up inert + aria-hidden), but only after the slide-out
+     finishes so the closing animation stays visible. */
+  visibility: hidden;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.38s;
   will-change: transform;
   background: var(--mobile-sidebar-bg);
   font-family: var(--font-ui);
@@ -22,6 +27,8 @@
 
 .mobile-sidebar.is-open {
   transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }
 
 .mobile-sidebar__close {
@@ -73,10 +80,14 @@
   backdrop-filter: blur(2px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  visibility: hidden;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.28s;
 }
 
 .mobile-sidebar-overlay.is-open {
   opacity: 1;
   pointer-events: auto;
+  visibility: visible;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
 }

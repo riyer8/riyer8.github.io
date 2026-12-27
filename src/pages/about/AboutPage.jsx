@@ -9,6 +9,7 @@ import {
   websiteSchema,
 } from "../../seo/pageMetadata";
 import BackHomeLink from "../../components/Navigation/BackHomeLink";
+import EmailCopy from "../../components/EmailCopy/EmailCopy";
 import NotesSection from "./principles/NotesSection";
 import AboutCarousel from "./carousel/AboutCarousel";
 import "./AboutPage.css";
@@ -49,6 +50,7 @@ const AboutPage = () => {
         "--about-text": theme.colors.text,
         "--about-muted": theme.colors.textSecondary,
         "--about-accent": theme.colors.accent,
+        "--about-accent-text": theme.colors.accentText,
         "--about-shadow": theme.isDarkMode
           ? "0 1px 12px rgba(0, 0, 0, 0.5)"
           : "none",
@@ -109,9 +111,7 @@ const AboutPage = () => {
               <p>
                 If any of this resonates with you, I'd love to chat!
                 You can email me at{" "}
-                <a href="mailto:ramya1@alumni.stanford.edu" className="about-page__email">
-                  ramya1@alumni.stanford.edu
-                </a>.
+                <EmailCopy className="about-page__email" />.
               </p>
 
               <p className="about-page__note about-page__note--footer">

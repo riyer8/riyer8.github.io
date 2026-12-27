@@ -1,10 +1,53 @@
-import { useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useTheme } from "../../../components/ThemeContext/ThemeContext";
 import SidebarContent from "./SidebarContent";
 import "./MobileSidebar.css";
 
 const MobileSidebar = ({ isOpen, onClose }) => {
   const { theme } = useTheme();
+  const asideRef = useRef(null);
+  const previouslyFocusedRef = useRef(null);
+  const wasOpenRef = useRef(false);
+
+  // Closed drawer must be neither keyboard-focusable nor exposed to
+  // assistive tech. inert does both; aria-hidden (below) and the CSS
+  // visibility transition back it up. React 19 passes inert through as
+  // a boolean, but set the DOM property in the ref callback too so the
+  // state is correct even if the attribute is rendered as a string
+  // (inert="false" would still be inert by mere presence).
+  const setAsideRef = useCallback(
+    (node) => {
+      asideRef.current = node;
+      if (node) node.inert = !isOpen;
+    },
+    [isOpen]
+  );
+
+  // Return focus to the opener (the hamburger) when the drawer closes
+  // with focus inside it, e.g. Escape from a link or clicking the close
+  // button; applying inert would otherwise drop focus to <body>. If
+  // focus is already somewhere sensible outside (overlay click with
+  // focus still on the hamburger), leave it alone.
+  useEffect(() => {
+    if (isOpen) {
+      if (!wasOpenRef.current) {
+        previouslyFocusedRef.current = document.activeElement;
+      }
+    } else if (wasOpenRef.current) {
+      const previous = previouslyFocusedRef.current;
+      const active = document.activeElement;
+      if (
+        previous instanceof HTMLElement &&
+        previous.isConnected &&
+        !asideRef.current?.contains(previous) &&
+        (active === document.body || asideRef.current?.contains(active))
+      ) {
+        previous.focus({ preventScroll: true });
+      }
+      previouslyFocusedRef.current = null;
+    }
+    wasOpenRef.current = isOpen;
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -41,6 +84,8 @@ const MobileSidebar = ({ isOpen, onClose }) => {
         aria-hidden="true"
       />
       <aside
+        ref={setAsideRef}
+        inert={!isOpen}
         className={`mobile-sidebar${isOpen ? " is-open" : ""}`}
         style={{
           "--mobile-sidebar-bg": theme.colors.cardBackground,

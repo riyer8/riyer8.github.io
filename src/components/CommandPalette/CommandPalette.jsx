@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -13,6 +14,8 @@ import { useTheme } from "../ThemeContext/ThemeContext";
 import { useNowCard } from "../NowCard/NowCard";
 import { useChangelog } from "../Changelog/ChangelogModal";
 import { useSeasonalAnimation } from "../SeasonalAnimation/SeasonalAnimationContext";
+import { EMAIL_ADDRESS } from "../EmailCopy/EmailCopy";
+import { useSiteToast } from "../SiteToast/SiteToast";
 import { SITE } from "../../seo/siteMetadata";
 import "./CommandPalette.css";
 
@@ -27,18 +30,30 @@ export const useCommandPalette = () => {
 };
 
 const PALETTE_ITEMS = [
-  { id: "about", label: "about", to: "/ramya", icon: "about" },
-  { id: "reads", label: "recent reads", to: "/recent-reads", icon: "reads", keywords: ["books", "research", "essays", "reads"], },
-  { id: "home", label: "home", to: "/", icon: "home", keywords: ["home", "overview"], },
-  { id: "now", label: "now: what i'm up to", action: "now", icon: "now" },
-  { id: "changelog", label: "changelog", action: "changelog", icon: "changelog", keywords: ["what's new", "updates", "history"], },
-  { id: "github", label: "github", href: SITE.profiles.github, icon: "github", keywords: ["projects", "update"], },
-  { id: "scholar", label: "google scholar", href: SITE.profiles.scholar, icon: "scholar", keywords: ["scholar", "research", "projects", "quantum", "publications"] },
-  { id: "substack", label: "substack", href: SITE.profiles.substack, icon: "substack", keywords: ["essays", "writing", "updates"], },
-  { id: "linkedin", label: "linkedin", href: SITE.profiles.linkedin, icon: "linkedin" },
-  { id: "twitter", label: "x", href: SITE.profiles.x, icon: "twitter", keywords: ["twitter", "Ramya_iyer1"] },
-  { id: "email", label: "email", href: "mailto:ramya1@alumni.stanford.edu", icon: "email", keywords: ["contacts"], },
+  { id: "about", label: "about", to: "/ramya", icon: "about", keywords: ["ramya", "bio", "profile", "who"] },
+  { id: "reads", label: "recent reads", to: "/recent-reads", icon: "reads", keywords: ["bookshelf", "books", "reading", "research", "essays", "reads", "notes"], },
+  { id: "home", label: "home", to: "/", icon: "home", keywords: ["home", "overview", "start", "main"], },
+  { id: "now", label: "now: what i'm up to", action: "now", icon: "now", keywords: ["currently", "up to", "status", "doing"] },
+  { id: "favorite-places", label: "favorite places", action: "favorite-places", icon: "places", keywords: ["favourite", "favorites", "places", "restaurants", "cafes", "coffee", "map", "spots", "san francisco", "sf"] },
+  { id: "changelog", label: "changelog", action: "changelog", icon: "changelog", keywords: ["what's new", "whats new", "updates", "history", "changes"], },
+  { id: "github", label: "github", href: SITE.profiles.github, icon: "github", keywords: ["projects", "code", "repos", "builds", "update"], },
+  { id: "scholar", label: "google scholar", href: SITE.profiles.scholar, icon: "scholar", keywords: ["scholar", "research", "projects", "quantum", "publications", "papers"] },
+  { id: "substack", label: "substack", href: SITE.profiles.substack, icon: "substack", keywords: ["essays", "writing", "updates", "newsletter", "blog"], },
+  { id: "linkedin", label: "linkedin", href: SITE.profiles.linkedin, icon: "linkedin", keywords: ["work", "career", "job", "profile"] },
+  { id: "twitter", label: "x", href: SITE.profiles.x, icon: "twitter", keywords: ["twitter", "Ramya_iyer1", "social", "handle"] },
+  { id: "email", label: "copy email", action: "copy-email", icon: "email", keywords: ["email", "contact", "contacts", "mail", "message", "write", "reach", "address"], },
 ];
+
+/** Platform-appropriate shortcut label for the palette affordances. */
+export const commandPaletteShortcutLabel = () => {
+  if (typeof navigator === "undefined") return "⌘K";
+  const platform =
+    navigator.userAgentData?.platform ||
+    navigator.platform ||
+    navigator.userAgent ||
+    "";
+  return /mac|iphone|ipad|ipod/i.test(platform) ? "⌘K" : "Ctrl K";
+};
 
 const PaletteIcon = ({ name }) => {
   switch (name) {
@@ -178,6 +193,29 @@ const PaletteIcon = ({ name }) => {
           />
         </svg>
       );
+    case "places":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+          <circle cx="12" cy="10.5" r="2.25" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+      );
+    case "theme":
+      return (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
     case "seasonal":
       return (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -201,9 +239,59 @@ const PaletteIcon = ({ name }) => {
   }
 };
 
-const runItem = (item, navigate, openNow, openChangelog, toggleSeasonalAnimation) => {
+// Email is copy-only everywhere — never opens a mail app. Mirrors the
+// clipboard + legacy fallback in EmailCopy (which owns the address
+// constant); feedback is the bottom SiteToast live region.
+const copyEmail = async (showToast) => {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(EMAIL_ADDRESS);
+    } else {
+      throw new Error("clipboard unavailable");
+    }
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = EMAIL_ADDRESS;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, EMAIL_ADDRESS.length);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } finally {
+      document.body.removeChild(textarea);
+    }
+    if (!copied) {
+      showToast(`copy failed — ${EMAIL_ADDRESS}`);
+      return;
+    }
+  }
+  showToast("copied, talk soon!");
+};
+
+const runItem = (item, navigate, openNow, openChangelog, toggleSeasonalAnimation, toggleTheme, showToast) => {
   if (item.action === "now") {
     openNow();
+    return;
+  }
+  if (item.action === "favorite-places") {
+    // Same route the sidebar uses: NowCard listens for this event and
+    // opens straight to the favorite-places tab (internal id "uses").
+    window.dispatchEvent(
+      new CustomEvent("ramya:open-now", { detail: { tab: "uses" } })
+    );
+    return;
+  }
+  if (item.action === "theme") {
+    toggleTheme();
+    return;
+  }
+  if (item.action === "copy-email") {
+    copyEmail(showToast);
     return;
   }
   if (item.action === "changelog") {
@@ -218,10 +306,6 @@ const runItem = (item, navigate, openNow, openChangelog, toggleSeasonalAnimation
     navigate(item.to);
     return;
   }
-  if (item.href?.startsWith("mailto:")) {
-    window.location.href = item.href;
-    return;
-  }
   if (item.href) {
     window.open(item.href, "_blank", "noopener");
   }
@@ -233,17 +317,30 @@ const CommandPalette = () => {
   const { open: openChangelog } = useChangelog();
   const { seasonalAnimationEnabled, toggleSeasonalAnimation } =
     useSeasonalAnimation();
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
+  const { showToast } = useSiteToast();
   const navigate = useNavigate();
   const inputRef = useRef(null);
+  const listRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
   const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listboxId = useId();
+  const optionId = (item) => `${listboxId}-${item.id}`;
 
-  // The seasonal item's label reflects the current state, so the list is
-  // rebuilt whenever the flag changes.
+  // The theme and seasonal items' labels reflect the current state, so
+  // the list is rebuilt whenever either flag changes. Seasonal stays
+  // last, as before.
   const items = useMemo(
     () => [
       ...PALETTE_ITEMS,
+      {
+        id: "theme",
+        label: theme.isDarkMode ? "switch to light mode" : "switch to dark mode",
+        action: "theme",
+        icon: "theme",
+        keywords: ["theme", "dark", "light", "mode", "appearance", "night", "day", "toggle"],
+      },
       {
         id: "seasonal-animation",
         label: seasonalAnimationEnabled
@@ -262,21 +359,30 @@ const CommandPalette = () => {
         ],
       },
     ],
-    [seasonalAnimationEnabled]
+    [seasonalAnimationEnabled, theme.isDarkMode]
   );
 
   const matches = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return items;
+    // Token matching: every whitespace-separated token must appear in
+    // the label/keywords, so "dark mode", "favorite places" and
+    // "contact email" match even when the words are not adjacent or
+    // in label order.
+    const tokens = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (tokens.length === 0) return items;
     return items.filter((item) => {
       const haystack = [item.label, ...(item.keywords || [])]
         .join(" ")
         .toLowerCase();
-      return haystack.includes(needle);
+      return tokens.every((token) => haystack.includes(token));
     });
   }, [query, items]);
 
-  const topMatch = matches[0] || null;
+  // Filtering can shrink the list under the highlighted index, so clamp
+  // for rendering and activation: Enter must target the item that is
+  // actually highlighted, never a stale position or matches[0] by default.
+  const activeItemIndex =
+    matches.length === 0 ? -1 : Math.min(activeIndex, matches.length - 1);
+  const activeItem = activeItemIndex >= 0 ? matches[activeItemIndex] : null;
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -292,8 +398,10 @@ const CommandPalette = () => {
   useEffect(() => {
     if (!isOpen) {
       setQuery("");
+      setActiveIndex(0);
       return undefined;
     }
+    setActiveIndex(0);
     previouslyFocusedRef.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
     const previousPaddingRight = document.body.style.paddingRight;
@@ -312,25 +420,92 @@ const CommandPalette = () => {
       () => inputRef.current?.focus({ preventScroll: true }),
       0
     );
+    // Focus trap: the input is the dialog's only tabbable element (the
+    // backdrop is not focusable and options are reached via
+    // aria-activedescendant), so Tab/Shift+Tab stay in the input rather
+    // than escaping to the page behind. Listening on window also covers
+    // focus having been lost to <body> or the background. Escape closes
+    // from anywhere while the palette is open.
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        inputRef.current?.focus({ preventScroll: true });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", onKeyDown, true);
       document.body.style.overflow = previousOverflow;
       document.body.style.paddingRight = previousPaddingRight;
       const previous = previouslyFocusedRef.current;
-      if (previous instanceof HTMLElement) {
+      if (previous instanceof HTMLElement && previous.isConnected) {
         previous.focus({ preventScroll: true });
       }
     };
-  }, [isOpen]);
+  }, [isOpen, close]);
+
+  // Keep the highlighted option visible while arrowing through a list
+  // taller than the results pane. block: "nearest" only scrolls the pane
+  // when the option is actually out of view, so hover sync does not jump.
+  useEffect(() => {
+    if (!isOpen || activeItemIndex < 0) return;
+    listRef.current?.children[activeItemIndex]?.scrollIntoView({
+      block: "nearest",
+    });
+  }, [isOpen, activeItemIndex, matches]);
 
   const activate = useCallback(
     (item) => {
       if (!item) return;
       close();
-      runItem(item, navigate, openNow, openChangelog, toggleSeasonalAnimation);
+      runItem(item, navigate, openNow, openChangelog, toggleSeasonalAnimation, toggleTheme, showToast);
     },
-    [close, navigate, openNow, openChangelog, toggleSeasonalAnimation]
+    [close, navigate, openNow, openChangelog, toggleSeasonalAnimation, toggleTheme, showToast]
   );
+
+  // Keyboard model (combobox + aria-activedescendant): focus never leaves
+  // the input. ArrowDown/ArrowUp move the highlight and wrap around at
+  // both ends; Home/End jump to the first/last match; Enter activates the
+  // highlighted item only. This handler lives on the input, so Enter
+  // pressed with focus anywhere else keeps its native behaviour instead
+  // of being hijacked to the top match.
+  const onInputKeyDown = (event) => {
+    if (event.nativeEvent.isComposing) return;
+    if (matches.length === 0) {
+      if (event.key === "Enter") event.preventDefault();
+      return;
+    }
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        setActiveIndex((activeItemIndex + 1) % matches.length);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        setActiveIndex(
+          (activeItemIndex - 1 + matches.length) % matches.length
+        );
+        break;
+      case "Home":
+        event.preventDefault();
+        setActiveIndex(0);
+        break;
+      case "End":
+        event.preventDefault();
+        setActiveIndex(matches.length - 1);
+        break;
+      case "Enter":
+        event.preventDefault();
+        activate(activeItem);
+        break;
+      default:
+        break;
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -341,6 +516,7 @@ const CommandPalette = () => {
         "--cp-text": theme.colors.text,
         "--cp-muted": theme.colors.textSecondary,
         "--cp-accent": theme.colors.accent,
+        "--cp-accent-text": theme.colors.accentText,
         "--cp-border": theme.colors.border,
         "--cp-surface": theme.colors.cardBackground,
         "--cp-backdrop": theme.isDarkMode
@@ -348,10 +524,11 @@ const CommandPalette = () => {
           : "rgba(0, 0, 0, 0.28)",
       }}
     >
-      <button
-        type="button"
+      {/* Backdrop is click-to-close only: not a button, not tabbable,
+          hidden from assistive tech (Escape is the keyboard close). */}
+      <div
         className="command-palette__backdrop"
-        aria-label="Close command palette"
+        aria-hidden="true"
         onClick={close}
       />
       <div
@@ -359,16 +536,6 @@ const CommandPalette = () => {
         role="dialog"
         aria-modal="true"
         aria-label="Command palette"
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            close();
-          }
-          if (event.key === "Enter") {
-            event.preventDefault();
-            activate(topMatch);
-          }
-        }}
       >
         <div className="command-palette__input-row">
           <input
@@ -376,37 +543,63 @@ const CommandPalette = () => {
             className="command-palette__input"
             type="text"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={onInputKeyDown}
             placeholder="Jump to…"
             aria-label="Filter commands"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={listboxId}
+            aria-activedescendant={
+              activeItem ? optionId(activeItem) : undefined
+            }
+            aria-autocomplete="list"
             autoComplete="off"
             spellCheck="false"
           />
-          <kbd className="command-palette__kbd">⌘K</kbd>
+          <kbd className="command-palette__kbd">{commandPaletteShortcutLabel()}</kbd>
         </div>
-        <ul className="command-palette__results" role="listbox">
+        <ul
+          ref={listRef}
+          id={listboxId}
+          className="command-palette__results"
+          role="listbox"
+          aria-label="Commands"
+        >
           {matches.length === 0 ? (
-            <li className="command-palette__empty">No matches</li>
+            <li
+              className="command-palette__empty"
+              role="option"
+              aria-selected="false"
+              aria-disabled="true"
+            >
+              No matches
+            </li>
           ) : (
             matches.map((item, index) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  role="option"
-                  aria-selected={index === 0}
-                  className={`command-palette__item${index === 0 ? " is-active" : ""}`}
-                  onClick={() => activate(item)}
-                >
-                  <span className="command-palette__icon" aria-hidden="true">
-                    <PaletteIcon name={item.icon} />
-                  </span>
-                  <span>{item.label}</span>
-                  {item.href?.startsWith("http") ? (
-                    <span className="command-palette__arrow" aria-hidden="true">
+              <li
+                key={item.id}
+                id={optionId(item)}
+                role="option"
+                aria-selected={index === activeItemIndex}
+                className={`command-palette__item${
+                  index === activeItemIndex ? " is-active" : ""
+                }`}
+                onClick={() => activate(item)}
+                onMouseMove={() => setActiveIndex(index)}
+              >
+                <span className="command-palette__icon" aria-hidden="true">
+                  <PaletteIcon name={item.icon} />
+                </span>
+                <span>{item.label}</span>
+                {item.href?.startsWith("http") ? (
+                  <span className="command-palette__arrow" aria-hidden="true">
                       ↗
-                    </span>
-                  ) : null}
-                </button>
+                  </span>
+                ) : null}
               </li>
             ))
           )}

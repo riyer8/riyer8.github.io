@@ -12,7 +12,10 @@
     </script>
     <meta charset="utf-8" />
     <link rel="icon" type="image/png" href="%PUBLIC_URL%/assets/pageIcon.png" />
+    <link rel="apple-touch-icon" href="%PUBLIC_URL%/assets/pageIcon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f9fa" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="description"
         content="Ramya Iyer." />
@@ -23,6 +26,9 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://riyer8.github.io/" />
     <meta property="og:image" content="https://riyer8.github.io/assets/pageIcon.png" />
+    <meta property="og:image:width" content="500" />
+    <meta property="og:image:height" content="500" />
+    <meta property="og:image:alt" content="Ramya Iyer" />
     <meta property="og:site_name" content="ramya iyer" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:creator" content="@ramya_iyer1" />
@@ -34,6 +40,19 @@
         href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500&display=swap"
         rel="stylesheet" />
     <style>
+        /* Ground colour before React mounts (script below sets
+           data-theme from the stored/system choice), so dark-mode
+           visits to any route don't flash light first. */
+        html {
+            background-color: #f8f9fa;
+            color-scheme: light;
+        }
+
+        html[data-theme="dark"] {
+            background-color: #1a1a1a;
+            color-scheme: dark;
+        }
+
         /* Visible by default so first paint is the wall, not the prerendered home. */
         #home-intro-cover {
             display: block;
@@ -110,6 +129,26 @@
     <script>
         (function () {
             try {
+                // Theme first, on every route: stored choice wins,
+                // otherwise follow the system preference. Mirrors
+                // ThemeContext so first paint already matches.
+                var dark = null;
+                try {
+                    var saved = localStorage.getItem("theme");
+                    if (saved !== null) {
+                        var parsed = JSON.parse(saved);
+                        if (typeof parsed === "boolean") dark = parsed;
+                    }
+                } catch (e) { }
+                if (dark === null) {
+                    try {
+                        dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                    } catch (e) { dark = false; }
+                }
+                document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+                document.documentElement.style.colorScheme = dark ? "dark" : "light";
+                var themeColor = document.querySelector('meta[name="theme-color"]');
+                if (themeColor) themeColor.setAttribute("content", dark ? "#1a1a1a" : "#f8f9fa");
                 var path = location.pathname.replace(/\/index\.html$/i, "").replace(/\/+$/, "") || "/";
                 var seen = false;
                 try { seen = sessionStorage.getItem("homeIntroSeen") === "true"; } catch (e) { }
@@ -117,8 +156,6 @@
                     document.documentElement.setAttribute("data-skip-intro", "true");
                     return;
                 }
-                var dark = false;
-                try { dark = JSON.parse(localStorage.getItem("theme") || "false"); } catch (e) { }
                 if (dark) document.documentElement.setAttribute("data-intro-theme", "dark");
             } catch (e) {
                 document.documentElement.setAttribute("data-skip-intro", "true");

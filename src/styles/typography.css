@@ -1,4 +1,11 @@
 :root {
+  /* Accent tokens (light-mode defaults; ThemeContext overrides
+     --accent-text at runtime, bright teal in dark mode). --accent is
+     for fills/borders/dots; --accent-text is the darker teal that is
+     actually readable as text/focus on light backgrounds. */
+  --accent: #4ecdc4;
+  --accent-text: #0f766e;
+
   /* Font families */
   --font-brand: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -48,18 +55,4 @@
   font-style: italic;
 }
 
-.brand-name--pulse {
-  animation: brand-name-pulse 0.28s ease;
-}
 
-@keyframes brand-name-pulse {
-  50% {
-    transform: scale(1.03);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brand-name--pulse {
-    animation: none;
-  }
-}

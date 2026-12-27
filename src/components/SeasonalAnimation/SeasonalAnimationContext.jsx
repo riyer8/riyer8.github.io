@@ -10,6 +10,7 @@ import { useTheme } from "../ThemeContext/ThemeContext";
 import { getSeason } from "../../features/seasonal/seasonPalettes";
 import {
   SEASONAL_TOGGLE_OFF_MESSAGE,
+  SEASONAL_TOGGLE_ON_DARK_MESSAGE,
   SEASONAL_TOGGLE_ON_MESSAGES,
 } from "./seasonalToggleMessages";
 import "./SeasonalAnimation.css";
@@ -74,16 +75,20 @@ export const SeasonalAnimationProvider = ({ children }) => {
       hideTimerRef.current = null;
     }
     toastKeyRef.current += 1;
-    const message = next
-      ? SEASONAL_TOGGLE_ON_MESSAGES[getSeason()] ??
-        SEASONAL_TOGGLE_ON_MESSAGES.autumn
-      : SEASONAL_TOGGLE_OFF_MESSAGE;
+    // In dark mode the preference still persists, but no particles
+    // appear — the toast must not claim they did.
+    const message = !next
+      ? SEASONAL_TOGGLE_OFF_MESSAGE
+      : theme.isDarkMode
+        ? SEASONAL_TOGGLE_ON_DARK_MESSAGE
+        : SEASONAL_TOGGLE_ON_MESSAGES[getSeason()] ??
+          SEASONAL_TOGGLE_ON_MESSAGES.autumn;
     setToast({ message, key: toastKeyRef.current });
     hideTimerRef.current = window.setTimeout(() => {
       hideTimerRef.current = null;
       setToast(null);
     }, TOAST_VISIBLE_MS);
-  }, []);
+  }, [theme.isDarkMode]);
 
   return (
     <SeasonalAnimationContext.Provider

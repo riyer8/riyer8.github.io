@@ -14,7 +14,11 @@
   line-height: 1.4;
   color: var(--st-text);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
-  white-space: nowrap;
+  /* The dark-mode message is longer; let it wrap on narrow screens
+     instead of overflowing. */
+  max-width: min(90vw, 28rem);
+  box-sizing: border-box;
+  text-align: center;
   animation: seasonal-toast-in-out 3.5s ease forwards;
 }
 

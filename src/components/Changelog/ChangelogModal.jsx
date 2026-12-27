@@ -23,6 +23,24 @@ export const useChangelog = () => {
   return value;
 };
 
+const MONTHS = {
+  jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+  jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12",
+};
+
+// Valid <time dateTime> value for an entry: ISO dates pass through,
+// "nov 2026" becomes "2026-11", anything else gets no dateTime at
+// all rather than an invalid one. Display text is unchanged.
+const dateTimeValue = (value) => {
+  const text = String(value).trim().toLowerCase();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const monthYear = text.match(/^([a-z]{3})\s+(\d{4})$/);
+  if (monthYear && MONTHS[monthYear[1]]) {
+    return `${monthYear[2]}-${MONTHS[monthYear[1]]}`;
+  }
+  return undefined;
+};
+
 const formatDate = (value) => {
   const iso = String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (!iso) return value;
@@ -39,6 +57,7 @@ const ChangelogModal = () => {
   const { isOpen, close } = useChangelog();
   const { theme } = useTheme();
   const closeRef = useRef(null);
+  const dialogRef = useRef(null);
   const previouslyFocusedRef = useRef(null);
   const titleId = useId();
 
@@ -46,21 +65,72 @@ const ChangelogModal = () => {
     if (!isOpen) return undefined;
     previouslyFocusedRef.current = document.activeElement;
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    // Same scrollbar compensation as the command palette: reserve the
+    // scrollbar's width as body padding before locking scroll, so the
+    // page behind does not jump wider when the scrollbar disappears.
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+    if (scrollbarWidth > 0) {
+      const currentPaddingRight =
+        parseFloat(window.getComputedStyle(document.body).paddingRight) || 0;
+      document.body.style.paddingRight = `${currentPaddingRight + scrollbarWidth}px`;
+    }
     document.body.style.overflow = "hidden";
-    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
+    const focusTimer = window.setTimeout(
+      () => closeRef.current?.focus({ preventScroll: true }),
+      0
+    );
     const onKeyDown = (event) => {
       if (event.key === "Escape") {
         event.preventDefault();
         close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      // Focus trap: cycle Tab/Shift+Tab among the dialog's tabbable
+      // elements (close button and the scrollable entries pane), and
+      // pull focus back in if it somehow landed outside. The backdrop
+      // is not focusable. aria-modal="true" covers the SR side; the
+      // background is not made inert because palette -> changelog
+      // handoff ordering could clear another modal's inert state.
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const focusable = Array.from(
+        dialog.querySelectorAll(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter(
+        (element) => !element.disabled && element.getClientRects().length > 0
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !dialog.contains(active))) {
+        event.preventDefault();
+        last.focus({ preventScroll: true });
+      } else if (
+        !event.shiftKey &&
+        (active === last || !dialog.contains(active))
+      ) {
+        event.preventDefault();
+        first.focus({ preventScroll: true });
       }
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
     return () => {
       window.clearTimeout(focusTimer);
-      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keydown", onKeyDown, true);
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
       const previous = previouslyFocusedRef.current;
-      if (previous instanceof HTMLElement) previous.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus({ preventScroll: true });
+      }
     };
   }, [isOpen, close]);
 
@@ -82,14 +152,16 @@ const ChangelogModal = () => {
 
   return createPortal(
     <div className="now-card" style={themeVars}>
-      <button
-        type="button"
+      {/* Backdrop is click-to-close only: not tabbable, hidden from
+          assistive tech (Escape / close button are the keyboard close). */}
+      <div
         className="now-card__backdrop"
-        aria-label="Close changelog"
+        aria-hidden="true"
         onClick={close}
       />
       <div
-        className="now-card__dialog"
+        ref={dialogRef}
+        className="now-card__dialog" 
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -106,11 +178,18 @@ const ChangelogModal = () => {
         <h2 id={titleId} className="changelog-modal__title">
           changelog
         </h2>
-        <div className="now-card__pane changelog-modal__pane">
+        {/* Focusable so keyboard users can scroll the entries; the trap
+            cycles between this pane and the close button. */}
+        <div
+          className="now-card__pane changelog-modal__pane"
+          tabIndex={0}
+          role="region"
+          aria-label="Changelog entries"
+        >
           <ol className="changelog-modal__list">
             {CHANGELOG.map((entry) => (
               <li key={`${entry.date}-${entry.text}`} className="changelog-modal__row">
-                <time className="changelog-modal__date" dateTime={entry.date}>
+                <time className="changelog-modal__date" dateTime={dateTimeValue(entry.date)}>
                   {formatDate(entry.date)}
                 </time>
                 <span className="changelog-modal__text">{entry.text}</span>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useLocation, useOutlet } from "react-router";
+import { useLocation, useNavigationType, useOutlet } from "react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "../ThemeContext/ThemeContext";
 import "./AnimatedLayout.css";
@@ -10,8 +10,12 @@ function getTransitionKey(pathname) {
   return pathname;
 }
 
-const COVER = { duration: 0.32, ease: [0.4, 0, 0.2, 1] };
-const REVEAL = { duration: 0.52, ease: [0.22, 1, 0.36, 1] };
+const COVER = { duration: 0.24, ease: [0.4, 0, 0.2, 1] };
+const REVEAL = { duration: 0.4, ease: [0.22, 1, 0.36, 1] };
+// Cascade stagger is capped so the last item is not still dropping
+// seconds after navigation (see armCascade).
+const CASCADE_INDEX_CAP = 20;
+const CASCADE_CLEANUP_MS = 1800;
 const INSTANT = { duration: 0 };
 
 /**
@@ -157,6 +161,7 @@ function collectCascadeNodes(root) {
 const AnimatedLayout = () => {
   const { theme } = useTheme();
   const location = useLocation();
+  const navigationType = useNavigationType();
   const outlet = useOutlet();
   const prefersReducedMotion = useReducedMotion();
 
@@ -174,6 +179,14 @@ const AnimatedLayout = () => {
   const activeKeyRef = useRef(activeKey);
   const cascadeRef = useRef(null);
   const taggedRef = useRef([]);
+  const cleanupTimerRef = useRef(null);
+  const cascadeGenerationRef = useRef(0);
+  // Scroll positions by history-entry key, recorded against the
+  // entry actually on screen (activeLocationKeyRef), so a POP can
+  // restore where the reader was instead of jumping to the top.
+  const scrollPositionsRef = useRef({});
+  const activeLocationKeyRef = useRef(location.key);
+  const previousPathnameRef = useRef(location.pathname);
 
   useEffect(() => {
     activeKeyRef.current = activeKey;
@@ -196,28 +209,86 @@ const AnimatedLayout = () => {
     clearCascade();
     const nodes = collectCascadeNodes(cascadeRef.current);
     nodes.forEach((el, i) => {
-      el.style.setProperty("--cascade-i", String(i));
+      el.style.setProperty("--cascade-i", String(Math.min(i, CASCADE_INDEX_CAP)));
       el.classList.add("page-cascade-item");
     });
     taggedRef.current = nodes;
   }, [clearCascade]);
 
+  const cancelCascadeCleanup = useCallback(() => {
+    if (cleanupTimerRef.current !== null) {
+      window.clearTimeout(cleanupTimerRef.current);
+      cleanupTimerRef.current = null;
+    }
+  }, []);
+
+  // Record scroll against the entry on screen, for POP restoration.
+  useEffect(() => {
+    const onScroll = () => {
+      scrollPositionsRef.current[activeLocationKeyRef.current] = window.scrollY;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const focusRouteHeading = useCallback(() => {
+    const root = cascadeRef.current;
+    if (!root) return;
+    const target =
+      root.querySelector("h1") || root.querySelector("main, [role='main']");
+    if (!(target instanceof HTMLElement)) return;
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+  }, []);
+
+  // Scroll + focus for a landed navigation. POP restores the saved
+  // position and leaves focus alone; PUSH/REPLACE go to the top and
+  // move focus to the new page's heading/main so keyboard and
+  // screen-reader users start at the new content, not the old link.
+  const settleNavigation = useCallback(
+    (entryKey, navType) => {
+      activeLocationKeyRef.current = entryKey;
+      if (navType === "POP") {
+        const saved = scrollPositionsRef.current[entryKey];
+        if (typeof saved === "number") {
+          requestAnimationFrame(() => window.scrollTo(0, saved));
+        }
+        return;
+      }
+      window.scrollTo(0, 0);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => focusRouteHeading());
+      });
+    },
+    [focusRouteHeading]
+  );
+
   const swapTo = useCallback(
-    (key, nextOutlet) => {
+    (key, nextOutlet, entryKey, navType) => {
+      cancelCascadeCleanup();
+      cascadeGenerationRef.current += 1;
       clearCascade();
       setActiveKey(key);
       setActiveOutlet(nextOutlet);
-      window.scrollTo(0, 0);
-      setEntering(true);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => armCascade());
-      });
+      settleNavigation(entryKey, navType);
+      // Back/forward swaps land immediately, without the drop-in.
+      setEntering(navType !== "POP");
+      if (navType !== "POP") {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => armCascade());
+        });
+      }
     },
-    [armCascade, clearCascade]
+    [armCascade, cancelCascadeCleanup, clearCascade, settleNavigation]
   );
 
   useEffect(() => {
+    const pathnameChanged = previousPathnameRef.current !== location.pathname;
+    previousPathnameRef.current = location.pathname;
+
     if (prefersReducedMotion) {
+      const routeChanged = targetKey !== activeKeyRef.current || pathnameChanged;
+      cancelCascadeCleanup();
       clearCascade();
       setActiveKey(targetKey);
       setActiveOutlet(outlet);
@@ -225,29 +296,69 @@ const AnimatedLayout = () => {
       setVeilOpacity(0);
       setEntering(false);
       setPhaseSafe("idle");
-      window.scrollTo(0, 0);
+      pendingRef.current = null;
+      // Only a real route change settles scroll/focus — not the
+      // first render, and not same-page outlet updates.
+      if (routeChanged) settleNavigation(location.key, navigationType);
+      else activeLocationKeyRef.current = location.key;
       return;
     }
 
     if (targetKey === activeKeyRef.current) {
-      if (phaseRef.current === "idle") setActiveOutlet(outlet);
+      if (phaseRef.current === "idle") {
+        setActiveOutlet(outlet);
+        // Same transition key (e.g. bookshelf list <-> detail): no
+        // veil, as before, but POP still restores scroll and a
+        // forward navigation still lands at the top with focus.
+        if (pathnameChanged) settleNavigation(location.key, navigationType);
+        else activeLocationKeyRef.current = location.key;
+      }
       return;
     }
 
-    pendingRef.current = { key: targetKey, outlet };
+    // Back/forward: skip the veil entirely and swap now, restoring
+    // the saved scroll position for that history entry.
+    if (navigationType === "POP") {
+      pendingRef.current = null;
+      setVeilTween(INSTANT);
+      setVeilOpacity(0);
+      setPhaseSafe("idle");
+      swapTo(targetKey, outlet, location.key, navigationType);
+      return;
+    }
+
+    pendingRef.current = {
+      key: targetKey,
+      outlet,
+      entryKey: location.key,
+      navType: navigationType,
+    };
 
     if (phaseRef.current !== "idle") return;
 
+    cancelCascadeCleanup();
     setPhaseSafe("cover");
     setVeilTween(COVER);
     setVeilOpacity(1);
-  }, [targetKey, outlet, prefersReducedMotion, setPhaseSafe, clearCascade]);
+  }, [
+    targetKey,
+    outlet,
+    location.key,
+    location.pathname,
+    navigationType,
+    prefersReducedMotion,
+    setPhaseSafe,
+    clearCascade,
+    cancelCascadeCleanup,
+    settleNavigation,
+    swapTo,
+  ]);
 
   const handleVeilComplete = useCallback(() => {
     if (phaseRef.current === "cover") {
       const next = pendingRef.current;
       pendingRef.current = null;
-      if (next) swapTo(next.key, next.outlet);
+      if (next) swapTo(next.key, next.outlet, next.entryKey, next.navType);
       setPhaseSafe("reveal");
       setVeilTween(REVEAL);
       setVeilOpacity(0);
@@ -255,16 +366,11 @@ const AnimatedLayout = () => {
     }
 
     if (phaseRef.current === "reveal") {
-      // Let cascade finish, then clean classes.
-      window.setTimeout(() => {
-        setEntering(false);
-        clearCascade();
-      }, 3200);
-
       setVeilTween(INSTANT);
       setVeilOpacity(0);
 
       if (pendingRef.current) {
+        cancelCascadeCleanup();
         setPhaseSafe("cover");
         requestAnimationFrame(() => {
           setVeilTween(COVER);
@@ -272,15 +378,32 @@ const AnimatedLayout = () => {
         });
         return;
       }
+      // Let cascade finish, then clean classes. The generation
+      // guard (plus clearing on the next swap/cover) means this
+      // timer can never strip a second navigation's cascade.
+      const generation = cascadeGenerationRef.current;
+      cancelCascadeCleanup();
+      cleanupTimerRef.current = window.setTimeout(() => {
+        cleanupTimerRef.current = null;
+        if (cascadeGenerationRef.current !== generation) return;
+        setEntering(false);
+        clearCascade();
+      }, CASCADE_CLEANUP_MS);
       setPhaseSafe("idle");
     }
-  }, [clearCascade, setPhaseSafe, swapTo]);
+  }, [cancelCascadeCleanup, clearCascade, setPhaseSafe, swapTo]);
 
-  useEffect(() => () => clearCascade(), [clearCascade]);
+  useEffect(
+    () => () => {
+      cancelCascadeCleanup();
+      clearCascade();
+    },
+    [cancelCascadeCleanup, clearCascade]
+  );
 
   if (prefersReducedMotion) {
     return (
-      <div className="page-transition">
+      <div className="page-transition" ref={cascadeRef}>
         {outlet}
       </div>
     );
@@ -297,7 +420,9 @@ const AnimatedLayout = () => {
       </div>
 
       <motion.div
-        className={`page-transition__veil${phase !== "idle" ? " page-transition__veil--active" : ""}`}
+        // Pointer is blocked only while covering (0.24s); during
+        // reveal the page underneath is already usable.
+        className={`page-transition__veil${phase === "cover" ? " page-transition__veil--active" : ""}`}
         style={{
           // Solid site ground — never a frosted white sheet over content.
           backgroundColor: theme.colors.background,

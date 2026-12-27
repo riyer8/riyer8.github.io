@@ -56,8 +56,25 @@
 }
 
 .about-carousel__frame:hover .about-carousel__nav,
+.about-carousel:focus-within .about-carousel__nav,
 .about-carousel__nav:focus-visible {
   opacity: 1;
+}
+
+.about-carousel__nav:focus-visible,
+.about-carousel__dot:focus-visible {
+  outline: 2px solid var(--carousel-accent);
+  outline-offset: 2px;
+}
+
+/* Touch devices have no hover to reveal the arrows, so keep them
+   visible (and a little larger) there. */
+@media (hover: none), (pointer: coarse) {
+  .about-carousel__nav {
+    width: 2.75rem;
+    height: 2.75rem;
+    opacity: 0.92;
+  }
 }
 
 .about-carousel__nav:hover {
@@ -114,39 +131,61 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 0.42rem;
-  margin: 0;
+  gap: 0.1rem;
+  /* Negative margins reclaim most of the taller hit area below so
+     the meta block keeps roughly its old height. */
+  margin: -0.3rem 0;
   padding: 0;
 }
 
+/* The button is a 24px hit target; the visible dot is the centred
+   ::before, same size and colours as before. */
 .about-carousel__dot {
-  width: 0.45rem;
-  height: 0.45rem;
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
   border: none;
   border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.about-carousel__dot::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
   background: var(--carousel-muted);
   opacity: 0.35;
-  cursor: pointer;
+  transform: translate(-50%, -50%);
   transition:
     opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
     background 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.about-carousel__dot--active {
+.about-carousel__dot--active::before {
   opacity: 1;
   background: var(--carousel-accent);
-  transform: scale(1.2);
+  transform: translate(-50%, -50%) scale(1.2);
 }
 
-.about-carousel__dot:hover {
+.about-carousel__dot:hover::before {
   opacity: 0.7;
-  transform: scale(1.1);
+  transform: translate(-50%, -50%) scale(1.1);
 }
 
-.about-carousel__dot:active {
-  transform: scale(0.95);
+.about-carousel__dot--active:hover::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.2);
+}
+
+.about-carousel__dot:active::before {
+  transform: translate(-50%, -50%) scale(0.95);
 }
 
 @media (max-width: 720px) {

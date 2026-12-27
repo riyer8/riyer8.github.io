@@ -1,7 +1,7 @@
 import React from "react";
 import { useTheme } from "../../components/ThemeContext/ThemeContext";
 import BackHomeLink from "../../components/Navigation/BackHomeLink";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { formatPageTitle, usePageMetadata } from "../../seo/pageMetadata";
 import { ADVICE_POOL } from "../about/principles/advicePool";
 import { createAdviceDealer } from "./adviceDealer";
@@ -51,6 +51,14 @@ const NotFoundPage = () => {
           it drifted off. let&apos;s get you back.
         </p>
         <BackHomeLink className="not-found-page__home" label="take me home" />
+        <nav className="not-found-page__links" aria-label="Other pages">
+          <Link className="not-found-page__link" to="/recent-reads">
+            recent reads
+          </Link>
+          <Link className="not-found-page__link" to="/ramya">
+            about
+          </Link>
+        </nav>
         <button
           type="button"
           className="not-found-page__deal"
@@ -59,7 +67,12 @@ const NotFoundPage = () => {
           deal me advice
         </button>
         {advice ? (
-          <blockquote className="not-found-page__advice" cite={advice.source || undefined}>
+          <blockquote
+            className="not-found-page__advice"
+            cite={advice.source || undefined}
+            aria-live="polite"
+            aria-atomic="true"
+          >
             <p className="not-found-page__quote">{advice.quote}</p>
             {advice.source ? (
               <footer className="not-found-page__source">{advice.source}</footer>

@@ -11,15 +11,58 @@ const cleanExcerpt = (value = "") =>
   value
     .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/:::[a-z]*/gi, " ")
+    .replace(/<[^>]+>/g, " ")
     .replace(/[#*_>`~]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 
+// Truncate at a word boundary (with an ellipsis) instead of slicing
+// mid-word at the character limit.
+const truncateAtWord = (text, maxLength = 160) => {
+  if (text.length <= maxLength) return text;
+  const cut = text.slice(0, maxLength - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  const head = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut)
+    .replace(/[\s.,;:!?-]+$/, "");
+  return `${head}…`;
+};
+
 export const itemDescription = (item) => {
   if (!item) return SITE.bookshelfDescription;
   const intro = `Ramya Iyer's reading notes on “${item.title}”${item.author ? ` by ${item.author}` : ""}.`;
-  const detail = cleanExcerpt(item.tldr || item.thoughts || "");
-  return `${intro}${detail ? ` ${detail}` : ""}`.slice(0, 160).trim();
+  // Fall back to the entry's own notes text rather than shipping the
+  // boilerplate intro alone when there is no tldr/thoughts.
+  const detail = cleanExcerpt(item.tldr || item.thoughts || item.notes || "");
+  return truncateAtWord(`${intro}${detail ? ` ${detail}` : ""}`);
+};
+
+// Per-entry image, when the entry actually has one: an explicit image
+// field, or the first image embedded in its notes. Null otherwise, so
+// callers keep the site-wide social image instead of inventing one.
+export const itemImage = (item) => {
+  if (!item) return null;
+  const explicit = typeof item.image === "string" ? item.image.trim() : "";
+  const fromNotes =
+    typeof item.notes === "string"
+      ? item.notes.match(/!\[[^\]]*\]\(([^)\s]+)\)/)?.[1] || ""
+      : "";
+  const image = explicit || fromNotes;
+  if (!image) return null;
+  if (/^https?:\/\//.test(image)) return image;
+  return `${SITE.url}${image.startsWith("/") ? "" : "/"}${image}`;
+};
+
+const itemDatePublished = (item) => {
+  const value = item?.dateAdded;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const isRealDate =
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+  return isRealDate ? value : null;
 };
 
 export const bookshelfItemPath = (item) =>
@@ -59,6 +102,10 @@ export function buildBookshelfPageSchema(item) {
     ...(item.url ? { url: item.url } : {}),
   };
 
+  const datePublished = itemDatePublished(item);
+  const image = itemImage(item);
+  const keywords = (item.tags || []).join(", ");
+
   return [
     websiteSchema,
     personSchema,
@@ -70,7 +117,9 @@ export function buildBookshelfPageSchema(item) {
       description: itemDescription(item),
       author: { "@id": `${SITE.url}/#person` },
       about: sourceWork,
-      keywords: (item.tags || []).join(", "),
+      ...(datePublished ? { datePublished } : {}),
+      ...(image ? { image } : {}),
+      ...(keywords ? { keywords } : {}),
       isPartOf: { "@id": `${SITE.url}/recent-reads/#collection` },
     },
     makeBreadcrumbSchema([

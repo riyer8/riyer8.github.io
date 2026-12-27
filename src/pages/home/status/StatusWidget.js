@@ -15,7 +15,7 @@ const StatusWidget = () => {
   const [displayText, setDisplayText] = useState(NOW_TICKER[0]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(true);
-  const [isHoverPaused, setIsHoverPaused] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
   const startedRef = useRef(false);
 
   const fullText = NOW_TICKER[currentIndex];
@@ -30,8 +30,9 @@ const StatusWidget = () => {
   }, [prefersReducedMotion]);
 
   useEffect(() => {
+    // Reduced motion: stay on the first full phrase, no typing.
     if (prefersReducedMotion) return undefined;
-    if (isHoverPaused) return undefined;
+    if (isPaused) return undefined;
 
     const shown = splitGraphemes(displayText).length;
     const total = splitGraphemes(fullText).length;
@@ -60,7 +61,7 @@ const StatusWidget = () => {
     }
 
     return () => clearTimeout(timer);
-  }, [displayText, isDeleting, fullText, prefersReducedMotion, isHoverPaused]);
+  }, [displayText, isDeleting, fullText, prefersReducedMotion, isPaused]);
 
   return (
     <div
@@ -68,9 +69,10 @@ const StatusWidget = () => {
       style={{
         border: `1px solid ${theme.colors.border}`,
         color: theme.colors.textSecondary,
+        "--status-accent-text": theme.colors.accentText,
       }}
-      onMouseEnter={() => setIsHoverPaused(true)}
-      onMouseLeave={() => setIsHoverPaused(false)}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
     >
       <div className="status-item centered-text">
         <span className="status-label" style={{ color: theme.colors.text }}>
@@ -79,12 +81,16 @@ const StatusWidget = () => {
         <button
           type="button"
           className="status-ticker"
-          aria-label="Open now card"
+          aria-label={`I'm currently ${fullText}. Open now.`}
           onClick={() =>
             window.dispatchEvent(new CustomEvent("ramya:open-now"))
           }
+          onFocus={() => setIsPaused(true)}
+          onBlur={() => setIsPaused(false)}
         >
-          <span className="status-value" aria-live="polite">
+          {/* Visual typing is aria-hidden; the button label above is
+              the static screen-reader text (no typing chatter). */}
+          <span className="status-value" aria-hidden="true">
             {displayText}
             <span
               className="status-cursor"

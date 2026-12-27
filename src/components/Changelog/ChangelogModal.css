@@ -13,6 +13,11 @@
   min-height: 0;
 }
 
+.changelog-modal__pane:focus-visible {
+  outline: 2px solid var(--now-accent);
+  outline-offset: -2px;
+}
+
 .changelog-modal__list {
   list-style: none;
   margin: 0;

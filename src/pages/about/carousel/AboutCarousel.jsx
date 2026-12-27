@@ -20,7 +20,12 @@ const AboutCarousel = () => {
   const { theme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  // Autoplay pauses while the pointer is over the carousel or focus
+  // is inside it, so a photo never changes under someone reading
+  // the caption or tabbing through the controls.
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [focusPaused, setFocusPaused] = useState(false);
+  const paused = hoverPaused || focusPaused;
 
   const slideTransition = prefersReducedMotion
     ? { duration: 0 }
@@ -49,14 +54,24 @@ const AboutCarousel = () => {
     return () => window.clearInterval(timer);
   }, [goNext, paused, prefersReducedMotion]);
 
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if (e.key === "ArrowRight") goNext();
-      if (e.key === "ArrowLeft") goPrev();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [goNext, goPrev]);
+  // Arrow keys only act when focus is inside the carousel (this
+  // handler sits on its container, so keys elsewhere on the page —
+  // including inside the principle modal, which lives outside this
+  // subtree — never advance the photos).
+  const onCarouselKeyDown = (event) => {
+    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (event.key === "ArrowRight") goNext();
+    if (event.key === "ArrowLeft") goPrev();
+  };
 
   const active = PHOTOS[index];
 
@@ -68,8 +83,15 @@ const AboutCarousel = () => {
         "--carousel-border": theme.colors.border,
         "--carousel-muted": theme.colors.textSecondary,
       }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocus={() => setFocusPaused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setFocusPaused(false);
+        }
+      }}
+      onKeyDown={onCarouselKeyDown}
     >
       <div
         className="about-carousel__frame"
@@ -83,6 +105,8 @@ const AboutCarousel = () => {
             alt={active.alt}
             width={800}
             height={1000}
+            loading="eager"
+            decoding="async"
             className="about-carousel__slide"
             draggable={false}
             initial={{ opacity: 0 }}
@@ -111,11 +135,9 @@ const AboutCarousel = () => {
       </div>
 
       <div className="about-carousel__meta">
-        <div
-          className="about-carousel__caption-wrap"
-          aria-live="polite"
-          aria-atomic="true"
-        >
+        {/* No live region here: autoplay would otherwise announce
+            every caption change unprompted. */}
+        <div className="about-carousel__caption-wrap">
           <AnimatePresence mode="wait">
             {active.caption ? (
               <motion.p
@@ -132,13 +154,12 @@ const AboutCarousel = () => {
           </AnimatePresence>
         </div>
 
-        <div className="about-carousel__dots" role="tablist" aria-label="Choose photo">
+        <div className="about-carousel__dots" role="group" aria-label="Choose photo">
           {PHOTOS.map((_, i) => (
             <button
               key={i}
               type="button"
-              role="tab"
-              aria-selected={i === index}
+              aria-current={i === index ? "true" : undefined}
               aria-label={`Photo ${i + 1} of ${PHOTOS.length}`}
               className={`about-carousel__dot${i === index ? " about-carousel__dot--active" : ""}`}
               onClick={() => goTo(i)}

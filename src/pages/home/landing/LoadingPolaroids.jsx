@@ -55,6 +55,13 @@ const SLOTS = [
 /** Keep the loading screen sparse and never request more photos than exist. */
 const MAX_VISIBLE = 5;
 
+/**
+ * Never let slow polaroid images hold the homepage hostage: if they
+ * have not all loaded within this window, report ready anyway and
+ * let the intro fade proceed (late images simply never appear).
+ */
+const IMAGE_WAIT_TIMEOUT_MS = 2500;
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i -= 1) {
@@ -114,6 +121,17 @@ const LoadingPolaroids = ({ onAllImagesLoaded }) => {
       onAllImagesLoadedRef.current?.();
     }
   }, [items.length, loadedIndices]);
+
+  useEffect(() => {
+    if (!items.length || notifiedRef.current) return undefined;
+    const timer = window.setTimeout(() => {
+      if (!notifiedRef.current) {
+        notifiedRef.current = true;
+        onAllImagesLoadedRef.current?.();
+      }
+    }, IMAGE_WAIT_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [items.length]);
 
   if (!items.length) return null;
 

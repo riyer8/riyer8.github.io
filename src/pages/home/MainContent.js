@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import MobileSidebar from "./sidebar/MobileSidebar";
+import { Link } from "react-router";
+import { TAGLINE } from "./sidebar/tagline";
 import HomeFeed from "./feed/HomeFeed";
 import { useTheme } from "../../components/ThemeContext/ThemeContext";
 import { FaBars } from "react-icons/fa";
@@ -45,13 +47,19 @@ const MainContent = () => {
 
   const centeredContentStyle = {
     width: "100%",
-    maxWidth: "68rem",
+    maxWidth: "74rem",
     minWidth: 0,
-    // Extra left padding while the sidebar is visible, so the main
-    // content (and the currently widget) sits a clear gap away from
-    // the sidebar instead of right up against your name. Collapsed
-    // (mobile) keeps the even 1.25rem all round.
-    padding: shouldCollapseSidebar ? "1.25rem" : "3rem 3rem 3rem 4.5rem",
+    // Older, calmer proportions: a smaller sidebar-to-feed gap
+    // and right gutter than the previous 4.5vw / 3vw padding,
+    // with a slightly wider measure so wide screens do not feel
+    // squeezed toward the center. Collapsed (mobile) keeps
+    // 1.25rem sides. Bottom padding clears the fixed Now pill.
+    // Desktop top padding is 1.25rem so the status ticker box
+    // (margin-top 1.5rem in HomeFeed.css) starts at 2.75rem —
+    // the same top line as the sidebar name block (Sidebar.js).
+    padding: shouldCollapseSidebar
+      ? "1.25rem 1.25rem 4.5rem"
+      : "1.25rem clamp(1.25rem, 2vw, 2rem) 4.5rem clamp(1.75rem, 3vw, 3rem)",
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -63,18 +71,45 @@ const MainContent = () => {
     display: shouldCollapseSidebar ? "flex" : "none",
     justifyContent: "flex-start",
     alignItems: "center",
-    padding: "1.5rem 0 2rem",
+    gap: "0.75rem",
+    // Compact: the centered content already pads 1.25rem all round.
+    // Right padding keeps name/tagline clear of the fixed theme
+    // toggle in the top-right corner.
+    padding: "0.25rem 3.5rem 1rem 0",
     width: "100%",
     boxSizing: "border-box",
   };
 
+  const mobileHeaderTextStyle = {
+    minWidth: 0,
+  };
+
+  const mobileHeaderNameStyle = {
+    margin: 0,
+    fontFamily: "var(--font-brand)",
+    fontSize: "1.4rem",
+    fontWeight: "var(--weight-bold)",
+    lineHeight: 1.1,
+    letterSpacing: "-0.01em",
+    color: theme.colors.text,
+  };
+
+  const mobileHeaderTaglineStyle = {
+    margin: "0.15rem 0 0",
+    fontFamily: "var(--font-ui)",
+    fontSize: "0.8125rem",
+    lineHeight: 1.35,
+    color: theme.colors.textSecondary,
+  };
+
   const hamburgerStyle = {
     fontSize: "1.8rem",
-    color: theme.colors.accent,
+    color: theme.colors.accentText,
     cursor: "pointer",
     background: "none",
     border: "none",
     padding: "0.5rem",
+    flexShrink: 0,
     transition: "transform 0.2s ease",
   };
 
@@ -90,6 +125,21 @@ const MainContent = () => {
             >
               <FaBars />
             </button>
+            {/* Name + tagline without opening the drawer. Plain <p>
+                elements, not an <h1>: the drawer SidebarContent owns
+                the page h1, so this must not duplicate it. */}
+            <div style={mobileHeaderTextStyle}>
+              <p style={mobileHeaderNameStyle}>
+                <Link
+                  to="/"
+                  style={{ color: "inherit", textDecoration: "none" }}
+                  aria-label="Ramya Iyer — home"
+                >
+                  Ramya Iyer
+                </Link>
+              </p>
+              <p style={mobileHeaderTaglineStyle}>{TAGLINE}</p>
+            </div>
           </div>
 
           <HomeFeed />

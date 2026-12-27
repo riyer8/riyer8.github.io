@@ -4,7 +4,7 @@ import { useTheme } from "../../../components/ThemeContext/ThemeContext";
 import { SITE } from "../../../seo/siteMetadata";
 import StatusWidget from "../status/StatusWidget";
 import FavoriteStars from "../../bookshelf/components/FavoriteStars";
-import { getBookshelfTotal, getRecentReads } from "./homeFeedData";
+import { getRecentReads } from "./homeFeedData";
 import useSubstackPosts from "./useSubstackPosts";
 import useGithubRepos from "./useGithubRepos";
 import "./HomeFeed.css";
@@ -21,30 +21,43 @@ const InternalArrow = () => (
   </span>
 );
 
-const SectionHead = ({ id, title, count, href, to, linkLabel }) => (
-  <div className="home-feed__section-head">
-    <h2 id={id} className="home-feed__section-title">
-      {title}
-      {count ? (
-        <span className="home-feed__section-count"> · {count}</span>
+const SectionHead = ({ id, title, href, to, linkLabel }) => {
+  const hasArrow = linkLabel.endsWith(" →");
+  const linkText = hasArrow ? linkLabel.slice(0, -2) : linkLabel;
+  const linkContent = (
+    <>
+      <span>{linkText}</span>
+      {hasArrow ? (
+        <span className="home-feed__section-link-arrow" aria-hidden="true">
+          →
+        </span>
       ) : null}
-    </h2>
-    {to ? (
-      <Link to={to} className="home-feed__section-link">
-        {linkLabel}
-      </Link>
-    ) : href ? (
-      <a
-        href={href}
-        className="home-feed__section-link"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {linkLabel}
-      </a>
-    ) : null}
-  </div>
-);
+    </>
+  );
+
+  return (
+    <div className="home-feed__section-head">
+      <h2 id={id} className="home-feed__section-title">
+        {title}
+      </h2>
+      {to ? (
+        <Link to={to} className="home-feed__section-link" aria-label={linkLabel}>
+          {linkContent}
+        </Link>
+      ) : href ? (
+        <a
+          href={href}
+          className="home-feed__section-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={linkLabel}
+        >
+          {linkContent}
+        </a>
+      ) : null}
+    </div>
+  );
+};
 
 const BuildCard = ({ build }) => (
   <a
@@ -72,6 +85,18 @@ const BuildsRail = ({ builds }) => {
   const [scrollable, setScrollable] = useState(false);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
+  const [arrowsEntered, setArrowsEntered] = useState(false);
+
+  // Arrow entrance runs once on mount: fade in after the rest of
+  // the page cascade. Scroll/state changes never replay it.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setArrowsEntered(true);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setArrowsEntered(true), 900);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const updateRailState = useCallback(() => {
     const rail = railRef.current;
@@ -105,7 +130,8 @@ const BuildsRail = ({ builds }) => {
       "(prefers-reduced-motion: reduce)"
     ).matches;
     rail.scrollBy({
-      left: direction * 218,
+      // One card (232px) + rail gap (14px).
+      left: direction * 246,
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   };
@@ -119,7 +145,9 @@ const BuildsRail = ({ builds }) => {
     .join(" ");
 
   return (
-    <div className="home-feed__rail-wrap">
+    <div
+      className={`home-feed__rail-wrap${arrowsEntered ? " arrows-entered" : ""}`}
+    >
       <div
         className={railClassName}
         ref={railRef}
@@ -132,16 +160,18 @@ const BuildsRail = ({ builds }) => {
           <BuildCard key={build.name} build={build} />
         ))}
       </div>
-      {scrollable && !atStart ? (
-        <button
-          className="home-feed__rail-arrow home-feed__rail-arrow--left"
-          type="button"
-          aria-label="Scroll builds left"
-          onClick={() => scrollRail(-1)}
-        >
-          ←
-        </button>
-      ) : null}
+      {/* Always mounted (disabled at the start, like the right arrow
+          at the end) so the entrance fade runs once on mount and
+          never replays when scrolling reveals it. */}
+      <button
+        className="home-feed__rail-arrow home-feed__rail-arrow--left"
+        type="button"
+        aria-label="Scroll builds left"
+        disabled={!scrollable || atStart}
+        onClick={() => scrollRail(-1)}
+      >
+        ←
+      </button>
       <button
         className="home-feed__rail-arrow home-feed__rail-arrow--right"
         type="button"
@@ -155,19 +185,25 @@ const BuildsRail = ({ builds }) => {
   );
 };
 
-const PostCard = ({ post }) => (
+const PostCard = ({ post }) => {
+  // A dead Substack image swaps to the same empty aspect-ratio box
+  // instead of a broken-image icon or a layout jump.
+  const [imageFailed, setImageFailed] = useState(false);
+  return (
   <a
     className="home-feed-card home-feed-card--media"
     href={post.url}
     target="_blank"
     rel="noopener noreferrer"
   >
-    {post.image ? (
+    {post.image && !imageFailed ? (
       <img
         className="home-feed-card__image"
         src={post.image}
         alt=""
         loading="lazy"
+        decoding="async"
+        onError={() => setImageFailed(true)}
       />
     ) : (
       <div className="home-feed-card__image home-feed-card__image--empty" />
@@ -185,7 +221,8 @@ const PostCard = ({ post }) => (
       ) : null}
     </div>
   </a>
-);
+  );
+};
 
 const BookCard = ({ book, starColor }) => (
   <Link className="home-feed-card home-feed-card--book" to={book.to}>
@@ -201,16 +238,9 @@ const BookCard = ({ book, starColor }) => (
         className="home-feed-card__stars"
       />
     </div>
-    {(book.category || book.medium) && (
-      <ul className="home-feed-card__tags">
-        {book.category ? (
-          <li className="home-feed-card__tag">{book.category}</li>
-        ) : null}
-        {book.medium ? (
-          <li className="home-feed-card__tag">{book.medium}</li>
-        ) : null}
-      </ul>
-    )}
+    {book.thinking ? (
+      <p className="home-feed-card__thinking">{book.thinking}</p>
+    ) : null}
     <p className="home-feed-card__meta">
       {[book.author, book.dateLabel].filter(Boolean).join(" · ")}
     </p>
@@ -219,9 +249,10 @@ const BookCard = ({ book, starColor }) => (
 
 const HomeFeed = () => {
   const { theme } = useTheme();
-  const posts = useSubstackPosts({ limit: 3 });
+  // Limit, 2-column Writing grid and the 2 fallback posts all
+  // agree on two.
+  const posts = useSubstackPosts({ limit: 2 });
   const builds = useGithubRepos();
-  const bookshelfTotal = getBookshelfTotal();
   const starColor = theme.isDarkMode ? "#FFD700" : "#000";
 
   // Recent reads: show as many as fit nicely in one row — 3 when there
@@ -246,6 +277,7 @@ const HomeFeed = () => {
         "--home-text": theme.colors.text,
         "--home-muted": theme.colors.textSecondary,
         "--home-accent": theme.colors.accent,
+        "--home-accent-text": theme.colors.accentText,
         "--home-border": theme.colors.border,
         "--home-card": theme.colors.cardBackground,
       }}
@@ -258,7 +290,6 @@ const HomeFeed = () => {
         <SectionHead
           id="home-builds"
           title="Selected builds"
-          count={`${builds.length} of 14`}
           href={SITE.profiles.github}
           linkLabel="all on github →"
         />
@@ -269,7 +300,6 @@ const HomeFeed = () => {
         <SectionHead
           id="home-writing"
           title="Writing"
-          count={`${posts.length} latest`}
           href={SITE.profiles.substack}
           linkLabel="substack →"
         />
@@ -284,7 +314,6 @@ const HomeFeed = () => {
         <SectionHead
           id="home-reads"
           title="Recent reads"
-          count={`${bookshelfTotal} total`}
           to="/recent-reads"
           linkLabel="all reads →"
         />

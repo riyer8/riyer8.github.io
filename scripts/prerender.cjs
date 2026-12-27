@@ -99,18 +99,12 @@ const toIsoDate = (value) => {
 const maxIsoDate = (dates) =>
   dates.filter(Boolean).sort().at(-1) || null;
 
-/** UTC calendar date of this prerender run (override with BUILD_DATE=YYYY-MM-DD). */
-const buildIsoDate = () =>
-  toIsoDate(process.env.BUILD_DATE) || new Date().toISOString().slice(0, 10);
-
-const BUILD_DATE = buildIsoDate();
-
 /**
- * Every prerendered URL is rewritten on deploy, so lastmod is at least the
- * build date. Content dates still win when they are newer.
+ * Sitemap lastmod comes only from real content dates. Stamping every
+ * URL with the build date on each deploy claims pages changed when
+ * they did not, so routes without a content date omit lastmod
+ * (writeSitemap already skips a falsy value).
  */
-const lastmodOnRebuild = (contentDate, buildDate = BUILD_DATE) =>
-  maxIsoDate([toIsoDate(contentDate) || contentDate, buildDate]);
 
 const escapeXml = (value) =>
   String(value)
@@ -127,7 +121,7 @@ const buildRoutes = () => {
     if (!slug) throw new Error(`Could not create a slug for "${item.title}".`);
     return {
       route: normalizeRoute(`/recent-reads/${slug}`),
-      lastmod: lastmodOnRebuild(item.dateAdded),
+      lastmod: toIsoDate(item.dateAdded),
       changefreq: "monthly",
       priority: "0.6",
     };
@@ -137,19 +131,19 @@ const buildRoutes = () => {
   const routes = [
     {
       route: "/",
-      lastmod: lastmodOnRebuild(recentReadsLastmod),
+      lastmod: null,
       changefreq: "weekly",
       priority: "1.0",
     },
     {
       route: "/ramya/",
-      lastmod: lastmodOnRebuild(null),
+      lastmod: null,
       changefreq: "monthly",
       priority: "0.8",
     },
     {
       route: "/recent-reads/",
-      lastmod: lastmodOnRebuild(recentReadsLastmod),
+      lastmod: recentReadsLastmod,
       changefreq: "weekly",
       priority: "0.9",
     },

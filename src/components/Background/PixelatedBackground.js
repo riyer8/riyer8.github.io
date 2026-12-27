@@ -43,6 +43,7 @@ const PixelatedBackground = ({ embedded = false }) => {
     const palette = SEASON_PALETTES[season][theme.isDarkMode ? 'dark' : 'light'];
     const canvasRef = useRef(null);
     const animRef = useRef(null);
+    const redrawRef = useRef(null);
     const isDarkModeRef = useRef(theme.isDarkMode);
     const reducedMotionRef = useRef(!!prefersReducedMotion);
     const blobBaseRef = useRef(palette.blobBase);
@@ -68,10 +69,15 @@ const PixelatedBackground = ({ embedded = false }) => {
         let shooting = null;
         let shootIn = 12 + Math.random() * 8;
 
+        // Assigned once draw/schedule exist below; resize uses it to
+        // repaint the static layer after the canvas is cleared.
+        let requestDraw = () => { };
+
         const resize = () => {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
             stars = createStars(canvas.width, canvas.height);
+            requestDraw();
         };
         resize();
         window.addEventListener('resize', resize);
@@ -642,7 +648,18 @@ const PixelatedBackground = ({ embedded = false }) => {
         };
         window.addEventListener('resize', rescaleOnResize);
 
-        const draw = () => {
+        const stop = () => {
+            if (animRef.current !== null) cancelAnimationFrame(animRef.current);
+            animRef.current = null;
+        };
+
+        const schedule = () => {
+            if (document.hidden || animRef.current !== null) return;
+            animRef.current = requestAnimationFrame(draw);
+        };
+
+        function draw() {
+            animRef.current = null;
             const reduced = reducedMotionRef.current;
             const now = performance.now();
             const dt = Math.min(0.05, (now - lastNow) / 1000);
@@ -857,18 +874,51 @@ const PixelatedBackground = ({ embedded = false }) => {
                 shooting = null;
             }
 
-            animRef.current = requestAnimationFrame(draw);
-        };
+            // Reduced motion: this frame is the static layer — do
+            // not keep redrawing it. Hidden tab: stop entirely
+            // (visibilitychange below resumes). Look is unchanged.
+            if (!reduced && !document.hidden) schedule();
+        }
 
-        animRef.current = requestAnimationFrame(draw);
+        requestDraw = () => {
+            if (document.hidden) return;
+            if (reducedMotionRef.current) {
+                stop();
+                draw();
+            } else {
+                schedule();
+            }
+        };
+        redrawRef.current = requestDraw;
+
+        const onVisibilityChange = () => {
+            if (document.hidden) {
+                stop();
+            } else {
+                lastNow = performance.now();
+                requestDraw();
+            }
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+
+        requestDraw();
 
         return () => {
             window.removeEventListener('resize', resize);
             window.removeEventListener('resize', rescaleOnResize);
             window.removeEventListener('mousemove', handleMouseMove);
-            if (animRef.current) cancelAnimationFrame(animRef.current);
+            document.removeEventListener('visibilitychange', onVisibilityChange);
+            redrawRef.current = null;
+            stop();
         };
     }, []);
+
+    // Theme/seasonal/reduced-motion changes repaint once; under
+    // reduced motion that single frame is the whole static layer
+    // (e.g. stars appearing when switching to dark).
+    useEffect(() => {
+        redrawRef.current?.();
+    }, [theme.isDarkMode, seasonalAnimationEnabled, prefersReducedMotion]);
 
     const backgroundStyle = {
         position: embedded ? 'absolute' : 'fixed',

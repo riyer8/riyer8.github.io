@@ -80,6 +80,7 @@ const SiteFooter = () => {
         "--sf-text": theme.colors.text,
         "--sf-muted": theme.colors.textSecondary,
         "--sf-accent": theme.colors.accent,
+        "--sf-accent-text": theme.colors.accentText,
         "--sf-surface": theme.colors.cardBackground,
       }}
     >

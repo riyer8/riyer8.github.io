@@ -52,6 +52,31 @@
   opacity: 0.9;
 }
 
+.not-found-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.not-found-page__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--not-found-border);
+  border-radius: 999px;
+  color: var(--not-found-text);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.not-found-page__link:hover {
+  border-color: var(--not-found-accent);
+}
+
 .not-found-page__deal {
   margin-top: 0.35rem;
   padding: 0.45rem 0.9rem;

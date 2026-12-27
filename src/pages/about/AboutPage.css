@@ -94,7 +94,7 @@
 
 .about-page__body em {
   font-style: italic;
-  color: var(--about-accent);
+  color: var(--about-accent-text);
 }
 
 .about-page__note {
@@ -123,7 +123,7 @@
   font-size: var(--text-caption);
   font-weight: var(--weight-medium);
   text-decoration: none;
-  color: var(--about-accent);
+  color: var(--about-accent-text);
 }
 
 .about-page__link:hover {
@@ -131,15 +131,11 @@
   text-underline-offset: 3px;
 }
 
+/* Copy-only email button (EmailCopy), inline in the sentence. */
 .about-page__email {
-  color: var(--about-accent);
-  text-decoration: none;
+  color: var(--about-accent-text);
   font-weight: var(--weight-medium);
-}
-
-.about-page__email:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  vertical-align: baseline;
 }
 
 @media (max-width: 720px) {

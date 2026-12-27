@@ -18,6 +18,7 @@ import { categoryChipStyle } from './categoryColors';
 import {
   buildBookshelfPageSchema,
   itemDescription,
+  itemImage,
 } from './bookshelfSchema';
 import './BookshelfPage.css';
 import {
@@ -30,6 +31,28 @@ const DRAWER_EASE = [0.22, 1, 0.36, 1];
 const FAVORITE_TIERS = [1, 2, 3];
 const starColor = (isDark, active) =>
   active ? '#fff' : (isDark ? '#FFD700' : '#000');
+
+// dateAdded is stored as YYYY-MM-DD; render it for people, in UTC so the
+// calendar day never shifts with the viewer's timezone.
+const formatEntryDate = (value) => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || '');
+  if (!match) return value;
+  const [, year, month, day] = match.map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
+    return value;
+  }
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+};
 
 const BookshelfPage = () => {
   const { theme } = useTheme();
@@ -103,7 +126,10 @@ const BookshelfPage = () => {
 
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    // Tokenized search: every word must match somewhere across the
+    // entry's title/author/tags/notes/category/medium, so
+    // "author topic" works even when no single field holds both.
+    const searchTokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
     return bookshelfData
       .filter(r => {
@@ -117,7 +143,7 @@ const BookshelfPage = () => {
         if (activeTag && !(r.tags || []).includes(activeTag)) return false;
 
         // 3. Search matching across titles, notes, thoughts, and metadata
-        if (q) {
+        if (searchTokens.length) {
           const haystack = [
             r.title,
             r.category,
@@ -132,7 +158,7 @@ const BookshelfPage = () => {
             .join(' ')
             .toLowerCase();
 
-          if (!haystack.includes(q)) return false;
+          if (!searchTokens.every((token) => haystack.includes(token))) return false;
         }
 
         return true;
@@ -229,6 +255,9 @@ const BookshelfPage = () => {
     description: itemDescription(metadataItem),
     pathname: pagePath,
     type: metadataItem ? "article" : "website",
+    // Per-entry image when the entry has one; undefined keeps the
+    // site-wide social image default in usePageMetadata.
+    image: itemImage(metadataItem) || undefined,
     schema: pageSchema,
   });
 
@@ -306,7 +335,6 @@ const BookshelfPage = () => {
     borderBottom: `1px solid ${theme.colors.border}`,
     color: theme.colors.textSecondary,
     fontSize: 'var(--text-meta)',
-    cursor: 'pointer',
     userSelect: 'none'
   };
 
@@ -327,7 +355,18 @@ const BookshelfPage = () => {
   };
 
   const pageContainer = {
+    // width:100% + border-box is load-bearing: this <main> is a flex
+    // item in .page-transition__page (flex column), and with auto
+    // side margins but no width it shrink-wraps to its content's
+    // max-content size, capped at maxWidth. Collapsed filters let
+    // it sit narrower than 1200px (large side margins); expanding
+    // the filter row raised max-content past the cap, so the page
+    // suddenly widened and the margins vanished. A definite width
+    // makes the container min(1200px, viewport) in both states.
+    width: '100%',
     maxWidth: '1200px',
+    minWidth: 0,
+    boxSizing: 'border-box',
     margin: 'var(--space-section) auto',
     padding: 'var(--space-card)',
     fontFamily: theme.fonts?.base || 'var(--font-ui)',
@@ -363,6 +402,100 @@ const BookshelfPage = () => {
   const chipClass = (active) =>
     `bookshelf-chip${active ? ' bookshelf-chip--active' : ''}`;
 
+  // "All" is only truthful when nothing is narrowing the list: search,
+  // tag, archives, and favorites count just like category/medium.
+  const allFiltersClear =
+    !activeCategory &&
+    !activeMedium &&
+    !favoriteTier &&
+    !activeTag &&
+    !showArchives &&
+    !search.trim();
+
+  // Shared chip renderers so an active filter can stay visible (and
+  // clearable) even while the extra-filters panel is collapsed — e.g.
+  // a non-top category or a medium picked from a table cell, or
+  // archives switched on and then collapsed away.
+  const renderCategoryChip = (c) => (
+    <button
+      type="button"
+      key={c}
+      className={`${chipClass(activeCategory === c)} bookshelf-chip--cat`}
+      style={categoryChipStyle(c, theme.isDarkMode, activeCategory === c)}
+      aria-pressed={activeCategory === c}
+      data-tooltip={formatTagCount(c, categoryCounts[c] || 0)}
+      onClick={() => {
+        setActiveCategory(prev => prev === c ? null : c);
+        setActiveMedium(null);
+        setFavoriteTier(null);
+        setActiveTag(null);
+      }}
+    >
+      {c}
+    </button>
+  );
+
+  const renderMediumChip = (m) => (
+    <button
+      type="button"
+      key={m}
+      className={chipClass(activeMedium === m)}
+      aria-pressed={activeMedium === m}
+      data-tooltip={formatTagCount(m, mediumCounts[m] || 0)}
+      onClick={() => {
+        setActiveMedium(prev => prev === m ? null : m);
+        setActiveCategory(null);
+        setFavoriteTier(null);
+        setActiveTag(null);
+      }}
+    >
+      {m}
+    </button>
+  );
+
+  const renderArchivesChip = () => (
+    <button
+      type="button"
+      className={chipClass(showArchives)}
+      onClick={() => setShowArchives(a => !a)}
+      aria-pressed={showArchives}
+    >
+      archives
+      <span style={{
+        color: showArchives ? 'rgba(255,255,255,0.75)' : theme.colors.textSecondary,
+        fontStyle: 'italic',
+        fontWeight: 400,
+      }}>
+        {archiveCount}
+      </span>
+    </button>
+  );
+
+  // Sortable column header: aria-sort lives on the <th>, the actual
+  // control is a real <button> so it is keyboard-focusable/operable.
+  const renderSortHeader = (key, label, className, extraStyle) => (
+    <th
+      scope="col"
+      className={className}
+      aria-sort={sortKey === key ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
+      style={{ ...thStyle, ...extraStyle }}
+    >
+      <button
+        type="button"
+        className="bookshelf-sort-button"
+        onClick={() => handleHeaderSort(key)}
+        aria-label={`Sort by ${label.toLowerCase()}`}
+      >
+        {label}
+        {sortKey === key && (
+          <span aria-hidden="true" style={{ fontSize: 'var(--text-caption)' }}>
+            {sortDirection === 'asc' ? '↑' : '↓'}
+          </span>
+        )}
+      </button>
+    </th>
+  );
+
   const drawerTransitions = prefersReducedMotion
     ? { backdrop: { duration: 0 }, panel: { duration: 0 } }
     : {
@@ -376,7 +509,7 @@ const BookshelfPage = () => {
         <BackHomeLink />
       </div>
 
-      <div>
+      <div style={{ width: '100%', minWidth: 0 }}>
         <div className="bookshelf-hero" style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.25rem' }}>
           <div style={{ width: 84, height: 84 }}>
             <img src={bookshelfPhoto} alt="Recent reads illustration" style={{ width: '100%', height: '100%', borderRadius: 8, objectFit: 'cover' }} />
@@ -406,17 +539,18 @@ const BookshelfPage = () => {
         <div className="bookshelf-controls" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1rem' }}>
 
           {/* Category and Medium filters */}
-          <div className="bookshelf-filters" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', fontSize: 'var(--text-meta)' }}>
+          <div className="bookshelf-filters" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', fontSize: 'var(--text-meta)', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
 
             <button
               type="button"
-              className={chipClass(!activeCategory && !activeMedium && !favoriteTier)}
-              aria-pressed={!activeCategory && !activeMedium && !favoriteTier}
+              className={chipClass(allFiltersClear)}
+              aria-pressed={allFiltersClear}
               onClick={() => {
                 setActiveCategory(null);
                 setActiveMedium(null);
                 setFavoriteTier(null);
                 setActiveTag(null);
+                setShowArchives(false);
                 setSearch('');
               }}
             >
@@ -470,47 +604,20 @@ const BookshelfPage = () => {
               </button>
             )}
             {categoriesExpanded
-              ? categories.map(c => (
-                <button
-                  type="button"
-                  key={c}
-                  className={`${chipClass(activeCategory === c)} bookshelf-chip--cat`}
-                  style={categoryChipStyle(c, theme.isDarkMode, activeCategory === c)}
-                  aria-pressed={activeCategory === c}
-                  data-tooltip={formatTagCount(c, categoryCounts[c] || 0)}
-                  onClick={() => {
-                    setActiveCategory(prev => prev === c ? null : c);
-                    setActiveMedium(null);
-                    setFavoriteTier(null);
-                    setActiveTag(null);
-                  }}
-                >
-                  {c}
-                </button>
-              ))
-              : topCategories.map(c => (
-                <button
-                  type="button"
-                  key={c}
-                  className={`${chipClass(activeCategory === c)} bookshelf-chip--cat`}
-                  style={categoryChipStyle(c, theme.isDarkMode, activeCategory === c)}
-                  aria-pressed={activeCategory === c}
-                  data-tooltip={formatTagCount(c, categoryCounts[c] || 0)}
-                  onClick={() => {
-                    setActiveCategory(prev => prev === c ? null : c);
-                    setActiveMedium(null);
-                    setFavoriteTier(null);
-                    setActiveTag(null);
-                  }}
-                >
-                  {c}
-                </button>
-              ))
+              ? categories.map(c => renderCategoryChip(c))
+              : topCategories.map(c => renderCategoryChip(c))
             }
+            {/* Active filters stay visible/clearable while collapsed */}
+            {!categoriesExpanded && activeCategory && !topCategories.includes(activeCategory) && (
+              renderCategoryChip(activeCategory)
+            )}
+            {!categoriesExpanded && activeMedium && renderMediumChip(activeMedium)}
+            {!categoriesExpanded && showArchives && renderArchivesChip()}
             {!categoriesExpanded && categories.length > 3 && (
               <button
                 type="button"
                 className="bookshelf-chip bookshelf-chip--ghost"
+                aria-expanded={false}
                 onClick={() => setCategoriesExpanded(true)}
               >
                 more filters
@@ -518,41 +625,12 @@ const BookshelfPage = () => {
             )}
             {categoriesExpanded && (
               <>
-                {mediums.map(m => (
-                  <button
-                    type="button"
-                    key={m}
-                    className={chipClass(activeMedium === m)}
-                    aria-pressed={activeMedium === m}
-                    data-tooltip={formatTagCount(m, mediumCounts[m] || 0)}
-                    onClick={() => {
-                      setActiveMedium(prev => prev === m ? null : m);
-                      setActiveCategory(null);
-                      setFavoriteTier(null);
-                      setActiveTag(null);
-                    }}
-                  >
-                    {m}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  className={chipClass(showArchives)}
-                  onClick={() => setShowArchives(a => !a)}
-                  aria-pressed={showArchives}
-                >
-                  archives
-                  <span style={{
-                    color: showArchives ? 'rgba(255,255,255,0.75)' : theme.colors.textSecondary,
-                    fontStyle: 'italic',
-                    fontWeight: 400,
-                  }}>
-                    {archiveCount}
-                  </span>
-                </button>
+                {mediums.map(m => renderMediumChip(m))}
+                {renderArchivesChip()}
                 <button
                   type="button"
                   className="bookshelf-chip bookshelf-chip--ghost"
+                  aria-expanded={true}
                   onClick={() => setCategoriesExpanded(false)}
                 >
                   fewer filters
@@ -590,44 +668,13 @@ const BookshelfPage = () => {
           {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}
         </div>
 
-        <div className="bookshelf-table-wrap" style={{ overflowX: 'auto' }}>
+        <div className="bookshelf-table-wrap" style={{ overflowX: 'auto', width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box' }}>
           <table style={tableStyle}>
             <thead>
               <tr className="bookshelf-head-row">
-                <th scope="col" className="bookshelf-col--title" aria-sort={sortKey === 'title' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'} style={{
-                  ...thStyle,
-                  width: '50%',
-                  maxWidth: '0px'
-                }} onClick={() => handleHeaderSort('title')}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    Title
-                    {sortKey === 'title' && (
-                      <span style={{ fontSize: 'var(--text-caption)' }}>
-                        {sortDirection === 'asc' ? '↑' : '↓'}
-                      </span>
-                    )}
-                  </div>
-                </th>
-                <th scope="col" className="bookshelf-col--category" aria-sort={sortKey === 'category' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'} style={thStyle} onClick={() => handleHeaderSort('category')}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    Category
-                    {sortKey === 'category' && (
-                      <span style={{ fontSize: 'var(--text-caption)' }}>
-                        {sortDirection === 'asc' ? '↑' : '↓'}
-                      </span>
-                    )}
-                  </div>
-                </th>
-                <th scope="col" className="bookshelf-col--medium" aria-sort={sortKey === 'medium' ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'} style={thStyle} onClick={() => handleHeaderSort('medium')}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    Medium
-                    {sortKey === 'medium' && (
-                      <span style={{ fontSize: 'var(--text-caption)' }}>
-                        {sortDirection === 'asc' ? '↑' : '↓'}
-                      </span>
-                    )}
-                  </div>
-                </th>
+                {renderSortHeader('title', 'Title', 'bookshelf-col--title', { width: '50%', maxWidth: '0px' })}
+                {renderSortHeader('category', 'Category', 'bookshelf-col--category')}
+                {renderSortHeader('medium', 'Medium', 'bookshelf-col--medium')}
                 <th scope="col" className="bookshelf-col--tags" style={thStyle}>Tags</th>
               </tr>
             </thead>
@@ -644,6 +691,23 @@ const BookshelfPage = () => {
                     }}
                   >
                     no entries match — try clearing search or filters
+                    {!showArchives && (
+                      <div style={{ marginTop: '0.6rem' }}>
+                        archived entries aren&apos;t included{' '}
+                        <button
+                          type="button"
+                          className="bookshelf-chip"
+                          style={{ marginLeft: '0.35rem' }}
+                          aria-pressed={showArchives}
+                          onClick={() => setShowArchives(true)}
+                        >
+                          show archives
+                          <span style={{ color: theme.colors.textSecondary, fontStyle: 'italic', fontWeight: 400 }}>
+                            {archiveCount}
+                          </span>
+                        </button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               )}
@@ -998,7 +1062,7 @@ const BookshelfPage = () => {
                   ) : null}
                   {selectedItem.dateAdded ? (
                     <time className="bookshelf-detail__date" dateTime={selectedItem.dateAdded}>
-                      {selectedItem.dateAdded}
+                      {formatEntryDate(selectedItem.dateAdded)}
                     </time>
                   ) : null}
                 </div>

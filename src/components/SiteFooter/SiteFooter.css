@@ -47,7 +47,14 @@
 }
 
 .site-footer__psst:hover {
-  color: var(--sf-accent);
+  color: var(--sf-accent-text);
+}
+
+.site-footer__copy:focus-visible,
+.site-footer__psst:focus-visible,
+.site-footer__kbd:focus-visible {
+  outline: 2px solid var(--sf-accent-text);
+  outline-offset: 2px;
 }
 
 .site-footer__fortune {
@@ -55,8 +62,8 @@
   left: 50%;
   bottom: calc(100% + 0.8rem);
   z-index: 3;
-  width: 232px;
-  margin-left: -116px;
+  width: min(232px, calc(100vw - 2rem));
+  margin-left: calc(-1 * min(116px, (100vw - 2rem) / 2));
   box-sizing: border-box;
   padding: 0.7rem 0.85rem;
   border: 1px solid color-mix(in srgb, var(--sf-accent) 45%, transparent);
@@ -139,25 +146,27 @@
 
 .site-footer__kbd {
   margin: 0;
-  padding: 0.12rem 0.38rem;
-  border: 1px solid color-mix(in srgb, var(--sf-accent) 35%, transparent);
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--sf-accent) 8%, transparent);
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--sf-muted);
   font-family: inherit;
-  font-size: 0.7rem;
-  line-height: 1.2;
+  font-size: var(--text-caption);
+  line-height: var(--leading-normal);
   cursor: pointer;
 }
 
 .site-footer__kbd:hover {
-  color: var(--sf-accent);
+  color: var(--sf-accent-text);
 }
 
 @media (max-width: 640px) {
-  /* Clear the fixed Now pill (bottom-right) so the centered footer
-     never slides underneath it on narrow screens. */
+  /* Clear the fixed Now pill (bottom-right) with bottom padding, not
+     asymmetric side padding, so the footer stays on its centered
+     axis. Sticky-footer placement is unchanged. */
   .site-footer {
-    padding-right: 5.75rem;
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
   }
 }
