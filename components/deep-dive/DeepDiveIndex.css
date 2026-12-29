@@ -1,0 +1,167 @@
+/* Deep Dives index — port of CRA DeepDivePage.css. Header mirrors Recent Reads (1200px container,
+   Playfair title, meta subline) without the hero image. */
+
+/* --dd-* theme vars: CRA set these inline from ThemeContext; here they
+   resolve from [data-theme] with the exact CRA color values. */
+.deep-dive,
+.dd-article {
+  --dd-text: #333333;
+  --dd-muted: #666666;
+  --dd-card: rgba(255, 255, 255, 0.9);
+  --dd-border: rgba(78, 205, 196, 0.15);
+  --dd-accent: #4ecdc4;
+  --dd-accent-text: #0f766e;
+  --dd-amber: #ffb347;
+}
+
+[data-theme="dark"] .deep-dive,
+[data-theme="dark"] .dd-article {
+  --dd-text: #ececec;
+  --dd-muted: #c6c6c6;
+  --dd-card: rgba(40, 40, 40, 0.9);
+  --dd-border: rgba(78, 205, 196, 0.2);
+  --dd-accent-text: #4ecdc4;
+}
+
+.deep-dive {
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+  box-sizing: border-box;
+  margin: var(--space-section, 2.5rem) auto;
+  /* Extra bottom room so the fixed Now pill never covers the last row. */
+  padding: var(--space-card, 1.25rem) var(--space-card, 1.25rem) calc(var(--space-card, 1.25rem) + 3.5rem);
+  font-family: var(--font-ui, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
+  color: var(--dd-text);
+}
+
+.deep-dive__chrome {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 1rem;
+  /* Clear the fixed theme toggle (44px + 1rem inset) on the right. */
+  padding-right: 4.5rem;
+}
+
+.deep-dive__header {
+  margin-bottom: 1.25rem;
+  padding-right: 4.5rem;
+}
+
+.deep-dive__title {
+  margin: 0;
+  color: var(--dd-text);
+  font-family: var(--font-brand, "Playfair Display", Georgia, "Times New Roman", serif);
+  font-size: var(--text-brand, clamp(2.25rem, 4.5vw, 3.25rem));
+  font-weight: var(--weight-bold, 700);
+  line-height: var(--leading-tight, 1.15);
+  letter-spacing: -0.01em;
+}
+
+.deep-dive__subline {
+  margin: 0.4rem 0 0;
+  color: var(--dd-muted);
+  font-size: var(--text-meta, 0.875rem);
+  line-height: var(--leading-normal, 1.6);
+}
+
+.deep-dive__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.deep-dive-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  background: var(--dd-card);
+  border: 1px solid var(--dd-border);
+  border-radius: 14px;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+}
+
+.deep-dive-card--link {
+  transition: border-color 160ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.deep-dive-card--link:hover {
+  border-color: var(--dd-accent-text);
+}
+
+.deep-dive-card--link:focus-visible {
+  outline: 2px solid var(--dd-accent-text);
+  outline-offset: 2px;
+}
+
+.deep-dive-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.deep-dive-card__media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.deep-dive-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 1.05rem 1.2rem 1.1rem;
+}
+
+.deep-dive-card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--weight-semibold, 600);
+  line-height: var(--leading-snug, 1.35);
+  overflow-wrap: break-word;
+}
+
+.deep-dive-card__date {
+  margin: 0;
+  color: var(--dd-muted);
+  font-family: var(--font-mono, "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: var(--text-caption, 0.8125rem);
+}
+
+.deep-dive-card__description {
+  margin: 0;
+  color: var(--dd-muted);
+  font-size: var(--text-meta, 0.875rem);
+  line-height: var(--leading-normal, 1.6);
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 1099px) {
+  .deep-dive__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 819px) {
+  .deep-dive__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 559px) {
+  .deep-dive__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deep-dive-card--link {
+    transition: none;
+  }
+}

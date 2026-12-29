@@ -1,0 +1,104 @@
+/* Global styles, merged verbatim from CRA src/styles/typography.css,
+   src/index.css and src/App.css (in that order; the CRA @import of
+   typography.css from index.css is inlined here).
+   Font loading is NOT here: the root layout imports the fontsource
+   packages CRA loaded in src/index.js (@fontsource/inter 400/500/600/700,
+   @fontsource/playfair-display 600/700 + 600/700 italic) and the Google
+   Fonts stylesheet for Newsreader + IBM Plex Mono from CRA
+   public/index.html. --font-brand/--font-ui/--font-serif/--font-mono
+   below name those families. */
+
+:root {
+  /* Accent tokens (light-mode defaults; ThemeContext overrides
+     --accent-text at runtime, bright teal in dark mode). --accent is
+     for fills/borders/dots; --accent-text is the darker teal that is
+     actually readable as text/focus on light backgrounds. */
+  --accent: #4ecdc4;
+  --accent-text: #0f766e;
+
+  /* Font families */
+  --font-brand: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale */
+  --text-brand: clamp(2.25rem, 4.5vw, 3.25rem);
+  --text-hero: clamp(3rem, 5vw, 3.5rem);
+  --text-section: 2.25rem;
+  --text-section-sm: 1.75rem;
+  --text-card: 1.5rem;
+  --text-body: clamp(1rem, 1.5vw, 1.125rem);
+  --text-meta: 0.875rem;
+  --text-caption: 0.8125rem;
+
+  /* Font weights */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Line heights */
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.7;
+
+  /* Spacing rhythm */
+  --space-section: 2.5rem;
+  --space-heading-body: 1rem;
+  --space-paragraph: 1rem;
+  --space-card: 1.25rem;
+}
+
+/* Brand name lockup */
+.brand-name {
+  font-family: var(--font-brand);
+  font-weight: var(--weight-bold);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.brand-name__family {
+  font-style: italic;
+}
+
+/* Anchor/scroll insets: clear the fixed theme toggle at the top and
+   the fixed Now pill at the bottom. */
+html {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 5rem;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--leading-relaxed);
+  font-weight: var(--weight-regular);
+  margin: 0;
+  padding: 0;
+}
+
+/* Keyboard focus ring in the text-safe accent (bright teal is only
+   ~1.84:1 on the light background). :where() keeps specificity at
+   zero so component focus rules still win where they exist. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-text, #0f766e);
+  outline-offset: 2px;
+}
+
+/* One sticky-footer shell for every route: the route area flexes to
+   fill leftover viewport height and the footer (margin-top: auto)
+   sits at the bottom when content is short, or follows the content
+   normally when the page is taller than the viewport. The footer is
+   inside the 100dvh calculation, so it never hides below the fold
+   on a screen tall enough to fit everything. */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+}

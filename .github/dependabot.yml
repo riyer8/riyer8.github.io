@@ -15,13 +15,11 @@ updates:
         patterns:
           - react
           - react-dom
-          - react-router
       production:
         dependency-type: production
         exclude-patterns:
           - react
           - react-dom
-          - react-router
       development:
         dependency-type: development
 

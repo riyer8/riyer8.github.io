@@ -1,0 +1,198 @@
+/* Ported from CRA src/pages/not-found/NotFoundPage.css +
+   src/components/Navigation/BackHomeLink.css. The --not-found-* /
+   --bh-* variables were set inline from ThemeContext in CRA; here
+   they carry the exact same ThemeContext values keyed off the
+   [data-theme] attribute the root layout sets pre-paint. */
+.not-found-page {
+  --not-found-text: #333333;
+  --not-found-muted: #666666;
+  --not-found-accent: #4ECDC4;
+  --not-found-border: rgba(78, 205, 196, 0.15);
+  --not-found-surface: rgba(255, 255, 255, 0.9);
+  --bh-bg: #4ECDC4;
+  --bh-color: #fff;
+  --bh-border: rgba(78, 205, 196, 0.15);
+  --bh-accent: #4ECDC4;
+  /* Center in the space above the footer, not a forced full viewport
+     that pushes the footer below the fold. */
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  font-family: var(--font-ui);
+  color: var(--not-found-text);
+}
+
+html[data-theme="dark"] .not-found-page {
+  --not-found-text: #ececec;
+  --not-found-muted: #c6c6c6;
+  --not-found-accent: #4ECDC4;
+  --not-found-border: rgba(78, 205, 196, 0.2);
+  --not-found-surface: rgba(40, 40, 40, 0.9);
+  --bh-bg: rgba(255, 255, 255, 0.04);
+  --bh-color: #ececec;
+  --bh-border: rgba(78, 205, 196, 0.2);
+  --bh-accent: #4ECDC4;
+}
+
+.not-found-page__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1rem;
+}
+
+.not-found-page__code {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(4.5rem, 16vw, 8.5rem);
+  font-weight: var(--weight-semibold);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--not-found-text);
+}
+
+.not-found-page__headline {
+  margin: 0;
+  max-width: 22rem;
+  font-family: var(--font-brand);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: var(--weight-bold);
+  font-style: italic;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.02em;
+  color: var(--not-found-text);
+}
+
+.not-found-page__message {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-body);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-normal);
+  color: var(--not-found-muted);
+}
+
+.not-found-page__home {
+  opacity: 0.9;
+}
+
+.not-found-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.not-found-page__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--not-found-border);
+  border-radius: 999px;
+  color: var(--not-found-text);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.not-found-page__link:hover {
+  border-color: var(--not-found-accent);
+}
+
+.not-found-page__deal {
+  margin-top: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--not-found-border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--not-found-accent) 14%, transparent);
+  color: var(--not-found-text);
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.not-found-page__deal:hover,
+.not-found-page__deal:focus-visible {
+  border-color: var(--not-found-accent);
+}
+
+.not-found-page__deal:focus-visible {
+  outline: 2px solid var(--not-found-accent);
+  outline-offset: 2px;
+}
+
+.not-found-page__advice {
+  margin: 1.25rem 0 0;
+  max-width: 26rem;
+  padding: 0;
+  border: 0;
+}
+
+.not-found-page__quote {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--text-body);
+  font-style: italic;
+  line-height: var(--leading-snug);
+  color: var(--not-found-text);
+}
+
+.not-found-page__source {
+  margin-top: 0.45rem;
+  font-family: var(--font-ui);
+  font-size: var(--text-caption);
+  color: var(--not-found-muted);
+}
+
+/* BackHomeLink (inlined until that component lands) */
+.not-found-page .back-home-link {
+  text-decoration: none;
+  display: inline-flex;
+}
+
+.not-found-page .back-home-link__btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  background: var(--bh-bg);
+  color: var(--bh-color);
+  border: 1px solid var(--bh-border);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: var(--text-meta);
+  font-weight: 500;
+  transition:
+    background 160ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    border-color 160ms cubic-bezier(0.25, 0.1, 0.25, 1),
+    box-shadow 160ms cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+.not-found-page .back-home-link:hover .back-home-link__btn {
+  background: color-mix(in srgb, var(--bh-accent) 88%, #000);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] .not-found-page .back-home-link:hover .back-home-link__btn {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.not-found-page .back-home-link:active .back-home-link__btn {
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .not-found-page .back-home-link__btn,
+  .not-found-page .back-home-link:hover .back-home-link__btn,
+  .not-found-page .back-home-link:active .back-home-link__btn {
+    transition: none;
+    transform: none;
+  }
+}

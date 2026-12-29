@@ -1,0 +1,119 @@
+{/* Sample article — replace this file's contents with a real piece,
+    or delete it. The filename is the slug: /deep-dive/sample-every-feature */}
+export const frontmatter = {
+  title: "sample — every feature, one page",
+  date: "2026-12-28",
+  description: "a placeholder flagship that demos everything this page can do. swap in a real deep dive.",
+  image: "/places/coffeeshop.jpg",
+  imageAlt: "sample image: a coffee shop",
+};
+
+this is a **sample article**, here so every feature has somewhere to live until the real writing moves in. it has *italics*, ***bold italics***, ~~strikethrough~~, ==a highlight==, `inline code`, an [external link](https://masonjwang.com/writing/reading-research), an [internal link](/ramya), and a footnote.[^first]
+
+## 1. headings, numbered like mason's
+
+### a smaller heading
+
+#### an even smaller one
+
+headings get anchor links on hover, so a section can be linked directly. start sections at `##` — the title above is already the page's h1.
+
+## 2. lists, nested as deep as you need
+
+1. first thing
+2. second thing
+   - a nested bullet
+   - another one
+     1. and a nested number
+     2. because why not
+3. third thing
+
+- [x] a finished task
+- [ ] an unfinished one
+
+## 3. quotes and callouts
+
+> the best way to understand something is to write the long version of it.
+> — placeholder attribution
+
+<Callout color="teal">
+
+**teal callout.** good for the main takeaway, or the thing you want nobody to miss.
+
+</Callout>
+
+<Callout color="amber">
+
+**amber callout.** good for a caveat, a warning, or a "wait, actually" moment.
+
+</Callout>
+
+<Callout color="rose">
+
+**rose callout.** good for the part that stings a little.
+
+</Callout>
+
+<Callout color="neutral">
+
+**neutral callout.** just a box, no feelings attached.
+
+</Callout>
+
+<Aside>
+
+a sidenote, for the thought that doesn't belong in the main thread but refuses to leave.[^second]
+
+</Aside>
+
+## 4. images with captions
+
+<Figure src="/places/shizen.jpg" alt="sample image: a plate of sushi">
+
+*a caption under the image, with [a link](https://example.com) inside it.*
+
+</Figure>
+
+<Figure src="/places/strand.png" alt="sample image: a bookstore">
+
+the :::figure version — caption can have *formatting* too.
+
+</Figure>
+
+click either image to zoom it.
+
+## 5. tables and code
+
+| feature | syntax | works? |
+| :--- | :--- | ---: |
+| footnote | `[^id]` | yes |
+| highlight | `==text==` | yes |
+| callout | `:::callout teal` | yes |
+
+```js
+// code blocks keep their formatting, and nothing inside
+// them gets interpreted as markdown: ==not a highlight==
+const deepDive = (topic) => `going deep on ${topic}`;
+```
+
+---
+
+<Animate>
+
+## 6. this section animates in
+
+anything wrapped in `:::animate` fades and rises when it scrolls into view. callouts, figures, tables, and headings do it on their own too — once, gently, and never if the reader prefers reduced motion.
+
+</Animate>
+
+hover the footnote numbers up top to preview them without jumping. that's the whole demo — the syntax for all of it is in the README next to this file.
+
+<Sources>
+
+- [mason wang — how i read research](https://masonjwang.com/writing/reading-research), the layout inspiration
+- a plain source with no link
+
+</Sources>
+
+[^first]: footnotes collect down here under "notes", with a backlink to where you were reading. hover or focus the number to preview this text in place.
+[^second]: a second note, referenced from inside a sidenote, just to prove it works everywhere.

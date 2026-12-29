@@ -20,5 +20,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Build first: npm test's parity-check reads the static export
+      # in out/, which is gitignored and only exists after a build.
+      - name: Build
+        run: npm run build
+
       - name: Run tests
         run: npm test
