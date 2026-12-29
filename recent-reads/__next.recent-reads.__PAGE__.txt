@@ -1,0 +1,32 @@
+2:"$Sreact.fragment"
+3:"/_next/static/chunks/3mmqo40jy2bxn.js"
+4:"/_next/static/chunks/3o3-h1ri2j295.js"
+5:I[39756,["$3","$4"],"default"]
+6:I[37457,["$3","$4"],"default"]
+c:"/_next/static/chunks/08lv27za71p-3.js"
+d:"/_next/static/chunks/0rztlc5d6zrmp.js"
+e:"/_next/static/chunks/14orkcoog07oa.js"
+f:"/_next/static/chunks/3z77y46-l9b6w.js"
+10:I[99571,["$3","$4","$c","$d","$e","$f"],"default"]
+11:I[97367,["$3","$4"],"OutletBoundary"]
+12:"$Sreact.suspense"
+15:"ViewportBoundary"
+16:I[97367,["$3","$4"],"$15"]
+17:"MetadataBoundary"
+18:I[97367,["$3","$4"],"$17"]
+19:I[27201,["$3","$4"],"IconMark"]
+:HL["/_next/static/chunks/1zxkgdaa-375s.css","style"]
+:HL["/_next/static/chunks/3_i88b9-w8na0.css","style"]
+8:X
+8:C
+9:X
+b:T415,{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://riyer8.github.io/#website","url":"https://riyer8.github.io/","name":"ramya iyer","description":"Ramya Iyer.","author":{"@id":"https://riyer8.github.io/#person"},"inLanguage":"en"},{"@type":"Person","@id":"https://riyer8.github.io/#person","name":"Ramya Iyer","alternateName":"ramya iyer","url":"https://riyer8.github.io/","description":"Ramya Iyer."},{"@type":"CollectionPage","@id":"https://riyer8.github.io/recent-reads/#collection","url":"https://riyer8.github.io/recent-reads/","name":"Recent Reads","description":"Ramya Iyer's recent reads: essays, books, and reading notes she keeps coming back to.","numberOfItems":59,"author":{"@id":"https://riyer8.github.io/#person"},"isPartOf":{"@id":"https://riyer8.github.io/#website"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://riyer8.github.io/"},{"@type":"ListItem","position":2,"name":"Recent Reads","item":"https://riyer8.github.io/recent-reads/"}]}]}a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[[["$","script",null,{"id":"page-structured-data","type":"application/ld+json","dangerouslySetInnerHTML":{"__html":"$b"}}],["$","$L10",null,{}]],[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/1zxkgdaa-375s.css","precedence":"next"}],["$","link","1",{"rel":"stylesheet","href":"/_next/static/chunks/3_i88b9-w8na0.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/08lv27za71p-3.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/0rztlc5d6zrmp.js","async":true}],["$","script","script-2",{"src":"/_next/static/chunks/14orkcoog07oa.js","async":true}],["$","script","script-3",{"src":"/_next/static/chunks/3z77y46-l9b6w.js","async":true}]],["$","$L11",null,{"children":["$","$12",null,{"name":"Next.MetadataOutlet","children":"$@13"}]}]]}],"p":"$@14","v":null,"s":"$9"}}]]
+1:[["children",{"s":"recent-reads","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":16,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L16",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#f8f9fa"}],["$","meta","3",{"name":"color-scheme","content":"light dark"}]]}],["$","$L18",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$12",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Recent Reads | Ramya Iyer"}],["$","meta","1",{"name":"description","content":"Ramya Iyer's recent reads: essays, books, and reading notes she keeps coming back to."}],["$","meta","2",{"name":"referrer","content":"strict-origin-when-cross-origin"}],["$","meta","3",{"name":"robots","content":"index, follow"}],["$","link","4",{"rel":"canonical","href":"https://riyer8.github.io/recent-reads/"}],["$","meta","5",{"property":"og:title","content":"Recent Reads | Ramya Iyer"}],["$","meta","6",{"property":"og:description","content":"Ramya Iyer's recent reads: essays, books, and reading notes she keeps coming back to."}],["$","meta","7",{"property":"og:url","content":"https://riyer8.github.io/recent-reads/"}],["$","meta","8",{"property":"og:site_name","content":"ramya iyer"}],["$","meta","9",{"property":"og:locale","content":"en_US"}],["$","meta","10",{"property":"og:image","content":"https://riyer8.github.io/assets/pageIcon.png"}],["$","meta","11",{"property":"og:image:width","content":"500"}],["$","meta","12",{"property":"og:image:height","content":"500"}],["$","meta","13",{"property":"og:image:alt","content":"Ramya Iyer"}],["$","meta","14",{"property":"og:type","content":"website"}],["$","meta","15",{"name":"twitter:card","content":"summary"}],["$","meta","16",{"name":"twitter:site","content":"@ramya_iyer1"}],["$","meta","17",{"name":"twitter:creator","content":"@ramya_iyer1"}],["$","meta","18",{"name":"twitter:title","content":"Recent Reads | Ramya Iyer"}],["$","meta","19",{"name":"twitter:description","content":"Ramya Iyer's recent reads: essays, books, and reading notes she keeps coming back to."}],["$","meta","20",{"name":"twitter:image","content":"https://riyer8.github.io/assets/pageIcon.png"}],["$","meta","21",{"name":"twitter:image:alt","content":"Ramya Iyer"}],["$","link","22",{"rel":"icon","href":"/assets/pageIcon.png","type":"image/png"}],["$","link","23",{"rel":"apple-touch-icon","href":"/assets/pageIcon.png","type":"image/png"}],["$","$L19","24",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1a","v":null,"s":"$9"}},"u":"$@1b","b":"pdDQSHTJo7zCVoGztg403"}
+13:null
+1b:true
+9:300
+9:C
+7:"$undefined"
+1a:"$undefined"
+14:"$undefined"
