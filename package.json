@@ -6,7 +6,7 @@
   "homepage": "https://riyer8.github.io",
   "scripts": {
     "build": "next build",
-    "deploy": "gh-pages -d out -m \"Deploy $(date '+%Y-%m-%d %H:%M')\"",
+    "deploy": "gh-pages -d out --nojekyll -t -m \"Deploy $(date '+%Y-%m-%d %H:%M')\"",
     "dev": "next dev",
     "predeploy": "npm run build",
     "start": "next start",
